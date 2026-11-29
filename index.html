@@ -471,6 +471,7 @@ var REFRESH_MS = 5 * 60 * 1000;
 /* thresholds */
 var HOST_STALE_H = 1.5, DAILY_STALE_H = 30, SENEYE_STALE_H = 1, WQ_STALE_D = 10;
 var PART_WARN = 75, PART_BAD = 90;
+var DISK_WARN = 80, DISK_BAD = 95;  // % of quota on klone home and gscratch
 
 /* ---------- helpers ---------- */
 function $(s, r){ return (r || document).querySelector(s); }
@@ -789,6 +790,31 @@ function jobsTable(d){
   return nodes;
 }
 var PROBLEM_LABELS = {FAILED:"failed", TIMEOUT:"timed out", OUT_OF_MEMORY:"out of memory", PREEMPTED:"preempted", CANCELLED:"cancelled", NODE_FAIL:"node failed", BOOT_FAIL:"boot failed", DEADLINE:"deadline"};
+function diskTable(d){
+  var disks = d.disks || [];
+  if (!disks.length) return [];
+  var gb = function(x){ return x >= 1024 ? fmt(x / 1024, 1) + " TB" : fmt(x, x < 10 ? 1 : 0) + " GB"; };
+  var rows = disks.map(function(k){
+    var name = k.path.replace(/^\/mmfs1\//, "");
+    if (k.error){
+      issue("klone", "warn", "Can't read disk usage for " + name + ": " + k.error);
+      return el("tr", {}, [el("td", {text: name}), el("td", {cls:"muted", colspan:"3", text: k.error})]);
+    }
+    var pct = k.total_gb ? k.used_gb / k.total_gb * 100 : 0;
+    var fpct = k.files_total ? k.files / k.files_total * 100 : 0;
+    var lv = level(Math.max(pct, fpct), DISK_WARN, DISK_BAD);
+    if (lv !== "ok") issue("klone", lv, name + " is " + Math.round(Math.max(pct, fpct)) + "% full" + (fpct > pct ? " (file count)" : ""));
+    return el("tr", {}, [
+      el("td", {text: name}),
+      el("td", {cls:"r num", style:"white-space:nowrap", text: gb(k.used_gb) + " / " + gb(k.total_gb)}),
+      el("td", {cls:"r num muted", text: k.files_total ? Number(k.files).toLocaleString() + " / " + Number(k.files_total).toLocaleString() + " files" : ""}),
+      el("td", {style:"width:24%"}, [bar(pct, lv)])
+    ]);
+  });
+  return [el("h4", {cls:"mini", text:"Disk space"}), el("div", {cls:"scroll"}, [el("table", {cls:"cards alloc"}, [
+    el("thead", {}, [el("tr", {}, [el("th", {text:"Path"}), el("th", {cls:"r", text:"Used"}), el("th", {cls:"r", text:"Files"}), el("th", {text:""})])]),
+    el("tbody", {}, rows)])])];
+}
 function renderKloneUsers(r){
   if (!r.ok){
     if (/HTTP 404/.test(r.e.message)) body("p-kloneusers", [el("p", {cls:"muted", text:"Not set up yet: klone hasn't pushed a klone-usage snapshot. See \"klone by person\" in the README."})]);
@@ -844,7 +870,8 @@ function renderKloneUsers(r){
     })));
   }
   nodes = nodes.concat(jobsTable(d));
-  nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "From sacct and squeue on " + (d.accounts || []).join(" and ") + ", pushed hourly. Days start at midnight; today is so far. People outside the lab on shared accounts are grouped as \"other\"."}));
+  nodes = nodes.concat(diskTable(d));
+  nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "From sacct and squeue on " + (d.accounts || []).join(" and ") + (d.disks ? ", and df on the paths above" : "") + ", pushed hourly. Days start at midnight; today is so far. People outside the lab on shared accounts are grouped as \"other\"."}));
   body("p-kloneusers", nodes);
 }
 

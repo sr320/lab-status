@@ -25,6 +25,7 @@ ACCOUNTS = os.environ.get("KLONE_ACCOUNTS", "srlab,coenv").split(",")
 LAB_ACCOUNTS = set(os.environ.get("KLONE_LAB_ACCOUNTS", "srlab").split(","))
 LAB_USERS = {u for u in os.environ.get("KLONE_USERS", "").split(",") if u}
 WINDOW_D = int(os.environ.get("KLONE_WINDOW_D", "7"))
+DISKS = [d for d in os.environ.get("KLONE_DISKS", "/mmfs1/home/sr320,/mmfs1/gscratch/srlab,/mmfs1/gscratch/coenv,/mmfs1/gscratch/scrubbed/sr320").split(",") if d]
 NAME_MAX = 24
 JOBS_MAX = 200
 
@@ -94,6 +95,20 @@ def seconds(t):
         return (int(d) if d else 0) * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]
     except ValueError:
         return None
+
+
+def disk_usage(path):
+    """Like df: klone's GPFS reports a fileset's quota as its size, so this is
+    the space and file count against the quota for home and gscratch."""
+    try:
+        st = os.statvfs(path)
+    except OSError as e:
+        return {"path": path, "error": e.strerror or str(e)}
+    gb = st.f_frsize / 1024 ** 3
+    total, free = st.f_blocks * gb, st.f_bavail * gb
+    used = total - st.f_bfree * gb
+    return {"path": path, "total_gb": round(total, 1), "used_gb": round(used, 1), "free_gb": round(free, 1),
+            "files": st.f_files - st.f_ffree if st.f_files else None, "files_total": st.f_files or None}
 
 
 def is_ckpt(partition):
@@ -261,6 +276,7 @@ def main(out_path):
         "days": per_day,  # lab members only
         "jobs": job_rows[:JOBS_MAX],
         "jobs_total": len(job_rows),
+        "disks": [disk_usage(p) for p in DISKS],
     }
     with open(out_path, "w") as f:
         json.dump(doc, f, indent=1)
