@@ -274,6 +274,15 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
       <section class="panel" id="p-whale">
         <h3>Pipeline progress <span class="age" data-age></span></h3>
         <div data-body><p class="muted">Loading…</p></div>
+
+    <div>
+      <h2>Red Whale <a href="https://sr320.github.io/project-red-whale/" target="_blank" rel="noopener">project-red-whale</a></h2>
+      <p class="sub">Public eastern oyster methylation data, reprocessed with one pipeline on two reference assemblies.</p>
+      <section class="panel" id="p-redwhale">
+        <h3>Pipeline progress <span class="age" data-age></span></h3>
+        <div data-body><p class="muted">Loading…</p></div>
+      </section>
+    </div>
       </section>
     </div>
 
@@ -388,7 +397,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     <a href="https://github.com/RobertsLab/shore-line/tree/seneye-data" target="_blank" rel="noopener">seneye-data</a> branch, the
     <a href="https://github.com/RobertsLab/resources/tree/server-status/status" target="_blank" rel="noopener">server-status</a> branch, the
     <a href="https://sr320.github.io/AREE/" target="_blank" rel="noopener">AREE site</a>, the
-    <a href="https://robertslab.github.io/project-white-whale/" target="_blank" rel="noopener">White Whale dashboard</a>, the
+    <a href="https://robertslab.github.io/project-white-whale/" target="_blank" rel="noopener">White Whale</a> and
+    <a href="https://sr320.github.io/project-red-whale/" target="_blank" rel="noopener">Red Whale</a> dashboards, the
     <a href="https://sr320.github.io/conditioning-atlas/" target="_blank" rel="noopener">Conditioning Atlas</a>, the
     <a href="https://sr320.github.io/project-cpg-me/" target="_blank" rel="noopener">CpG O/E Atlas</a>, the
     <a href="https://sr320.github.io/framework-sentinel/" target="_blank" rel="noopener">Framework Sentinel</a>, the
@@ -433,7 +443,11 @@ var SENEYE_URL  = "https://raw.githubusercontent.com/RobertsLab/shore-line/seney
 // plain http only works when this file is opened locally or over http.
 var SHORE_BASES = ["https://ftr210.online/data/","https://robertslab.github.io/shore-line/data/","http://ftr210.online/data/"];
 var AREE_URL    = "https://sr320.github.io/AREE/dashboard/data.json";
-var WHALE_URL   = "https://robertslab.github.io/project-white-whale/data.json";
+// Project Red Whale (eastern oyster) vendors White Whale's tool (`whale build-dashboard`, every 3 hours), so one renderer reads both.
+var WHALES = [
+  {id:"p-whale", sys:"White Whale", url:"https://robertslab.github.io/project-white-whale/data.json"},
+  {id:"p-redwhale", sys:"Red Whale", url:"https://sr320.github.io/project-red-whale/data.json"}
+];
 var WHALE_STALE_H = 8;
 // The Conditioning Atlas publishes one self-contained page; its data and "built <date>" footer are read out of that page,
 // and the Last-Modified header says when GitHub Pages last deployed it. The commits API adds the latest commit on main.
@@ -1258,11 +1272,11 @@ function renderClaudeActivity(r){
   body("p-cactivity", nodes);
 }
 
-/* ---------- White Whale ---------- */
-function renderWhale(r){
-  if (!r.ok){ fail("p-whale", "White Whale data.json not reachable (" + r.e.message + ")."); mark("White Whale", "unk", "site not reachable"); return; }
+/* ---------- White Whale and Red Whale ---------- */
+function renderWhale(w, r){
+  if (!r.ok){ fail(w.id, w.sys + " data.json not reachable (" + r.e.message + ")."); mark(w.sys, "unk", "site not reachable"); return; }
   var d = r.v, t = d.totals || {}, bs = t.by_stage || {}, stages = d.stages || [];
-  setAge("p-whale", d.generated_at, WHALE_STALE_H);
+  setAge(w.id, d.generated_at, WHALE_STALE_H);
   var summarized = (bs.summarized || 0) + (bs.merged || 0);
   var nodes = [el("div", {cls:"readings"}, [
     reading("Studies in the backlog", String(t.backlog), fmt(t.backlog_gb / 1000, 1) + " TB"),
@@ -1271,6 +1285,9 @@ function renderWhale(r){
     reading("Merged", String(bs.merged || 0)),
     reading("FASTQ on gannet", fmt(t.mirrored_gb, 0), "GB")
   ])];
+  if ((d.assemblies || []).length > 1) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px",
+    text: (d.species ? d.species + " on " : "On ") + d.assemblies.map(function(a){ return a.assembly + (a.role ? " (" + a.role + ")" : ""); }).join(" and ") +
+      (t.second_assembly_check_pending ? "; " + t.second_assembly_check_pending + " second-assembly check" + (t.second_assembly_check_pending > 1 ? "s" : "") + " pending" : "") + "."}));
   var active = (d.studies || []).filter(function(s){ return s.stage_index != null; })
     .sort(function(a, b){ return b.stage_index - a.stage_index || String(b.updated).localeCompare(String(a.updated)); });
   if (active.length){
@@ -1293,12 +1310,12 @@ function renderWhale(r){
     nodes.push(el("p", {style:"margin:4px 0 0;font-size:14px"}, [f.link ? el("a", {href: f.link, target:"_blank", rel:"noopener", text: f.title}) : f.title,
       f.status ? el("span", {cls:"muted", text: " · " + f.status}) : null]));
   }
-  body("p-whale", nodes);
+  body(w.id, nodes);
   var h = hoursSince(d.generated_at);
-  if (h != null && h > WHALE_STALE_H) issue("White Whale", "warn", "Dashboard data is " + ago(d.generated_at) + " (rebuilt every 3 h)");
-  if (d.claims_available === false) issue("White Whale", "warn", "Study-branch claims could not be read");
-  if (d.mirror_available === false) issue("White Whale", "warn", "gannet mirror could not be read");
-  mark("White Whale", "ok", t.in_progress + " in progress, " + summarized + " summarized");
+  if (h != null && h > WHALE_STALE_H) issue(w.sys, "warn", "Dashboard data is " + ago(d.generated_at) + " (rebuilt every 3 h)");
+  if (d.claims_available === false) issue(w.sys, "warn", "Study-branch claims could not be read");
+  if (d.mirror_available === false) issue(w.sys, "warn", "gannet mirror could not be read");
+  mark(w.sys, "ok", t.in_progress + " in progress, " + summarized + " summarized");
 }
 
 /* ---------- Conditioning Atlas ---------- */
@@ -1642,7 +1659,7 @@ function renderCopy(c, r){
 }
 
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
@@ -1741,7 +1758,7 @@ function load(){
     settle(getJSON(AREE_URL)),
     settle(getJSON(CLAUDE_STATUS_URL)),
     settle(getJSON(CLAUDE_URL)),
-    settle(getJSON(WHALE_URL)),
+    settle(getJSON(WHALES[0].url)),
     settle(getJSON(GITHUB_URL)),
     settle(getAtlas()),
     settle(getJSON(ATLAS_COMMITS_URL)),
@@ -1758,7 +1775,8 @@ function load(){
     settle(getArec()),
     settle(getWgbs(WGBS[0].page)),
     settle(getWgbs(WGBS[1].page)),
-    settle(getJSON(COPY[1].page + "data.json"))
+    settle(getJSON(COPY[1].page + "data.json")),
+    settle(getJSON(WHALES[1].url))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -1766,10 +1784,10 @@ function load(){
       function(){ renderInLab(R[6]); },
       function(){ renderHosts(ext, int, R[7]); }, function(){ renderRavenLive(R[7]); },
       function(){ renderKlone(ext); }, function(){ renderAREE(R[8]); },
-      function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(R[11]); },
+      function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
