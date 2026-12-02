@@ -323,6 +323,15 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     </div>
 
     <div>
+      <h2>Zostera Copy <a href="https://sr320.github.io/project-zostera-copy/" target="_blank" rel="noopener">project-zostera-copy</a></h2>
+      <p class="sub">Copy number and structural variation in eelgrass from public whole-genome data.</p>
+      <section class="panel" id="p-zostera">
+        <h3>Mirror and phases <span class="age" data-age></span></h3>
+        <div data-body><p class="muted">Loading…</p></div>
+      </section>
+    </div>
+
+    <div>
       <h2>Salmon IPNV WGBS <a href="https://sr320.github.io/project-ssal-ipn/" target="_blank" rel="noopener">project-ssal-ipn</a></h2>
       <p class="sub">DNA methylation response of Atlantic salmon to infectious pancreatic necrosis virus: 18 WGBS libraries in three groups.</p>
       <section class="panel" id="p-ssalipn">
@@ -386,7 +395,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     <a href="https://sr320.github.io/project-ssal-ipn/" target="_blank" rel="noopener">salmon IPNV</a> and
     <a href="https://sr320.github.io/project-salmon-vaccine-wgbs/" target="_blank" rel="noopener">salmon vaccine</a> WGBS dashboards, the
     <a href="https://sr320.github.io/AREE-co/" target="_blank" rel="noopener">AREC</a> home page, the
-    <a href="https://sr320.github.io/project-herring-copy/" target="_blank" rel="noopener">Herring Copy</a> dashboard, the
+    <a href="https://sr320.github.io/project-herring-copy/" target="_blank" rel="noopener">Herring Copy</a> and
+    <a href="https://sr320.github.io/project-zostera-copy/" target="_blank" rel="noopener">Zostera Copy</a> dashboards, the
     <a href="https://robertslab.github.io/acantha/" target="_blank" rel="noopener">Acantha</a> site, the
     <a href="https://sr320.github.io/safs-connector/" target="_blank" rel="noopener">SAFS Connector</a>, the
     <a href="https://robertslab.info/notebooks.html" target="_blank" rel="noopener">lab notebook</a> feeds, the
@@ -451,8 +461,13 @@ var WGBS = [
   {id:"p-salvax", sys:"Vaccine", page:"https://sr320.github.io/project-salmon-vaccine-wgbs/"}
 ];
 // Project Herring Copy rebuilds data.json (`herring build-dashboard`) on every push and every three hours.
-var HERRING_PAGE = "https://sr320.github.io/project-herring-copy/";
-var HERRING_STALE_H = 12;
+// Project Zostera Copy vendors the same tool, so its data.json has the same layout (it groups the JGI panel's
+// one-BioProject-per-plant into a single row, reported as totals.rows).
+var COPY = [
+  {id:"p-herring", sys:"Herring", name:"Herring Copy", page:"https://sr320.github.io/project-herring-copy/"},
+  {id:"p-zostera", sys:"Zostera", name:"Zostera Copy", page:"https://sr320.github.io/project-zostera-copy/"}
+];
+var COPY_STALE_H = 12;
 // The Things Network shares gateway status with Packet Broker's public mapper, which needs no key and allows cross-origin reads.
 // It refreshes every 4 to 12 minutes; rxRate and txRate are packets per hour (its OpenAPI text says per second, which is wrong).
 var TTN_GATEWAY_URL = "https://mapper.packetbroker.net/api/v2/gateways/netID=000013,tenantID=ttn,id=sr320-indoor-01";
@@ -1573,12 +1588,12 @@ function renderSentinel(r){
   else mark("Sentinel", "ok", m.entries_count + " papers, swept " + (sd === 0 ? "today" : sd === 1 ? "yesterday" : sd + " days ago"));
 }
 
-/* ---------- Project Herring Copy ---------- */
-function renderHerring(r){
-  if (!r.ok){ fail("p-herring", "Herring Copy data not reachable (" + r.e.message + ")."); mark("Herring", "unk", "site not reachable"); return; }
+/* ---------- Project Herring Copy and Project Zostera Copy ---------- */
+function renderCopy(c, r){
+  if (!r.ok){ fail(c.id, c.name + " data not reachable (" + r.e.message + ")."); mark(c.sys, "unk", "site not reachable"); return; }
   var d = r.v, t = d.totals, ph = d.phases, pr = d.projects;
-  if (!t || !Array.isArray(ph) || !Array.isArray(pr)){ fail("p-herring", "Herring Copy data.json loaded but its layout wasn't recognised."); mark("Herring", "unk", "data layout changed"); return; }
-  setAge("p-herring", d.generated_at, HERRING_STALE_H);
+  if (!t || !Array.isArray(ph) || !Array.isArray(pr)){ fail(c.id, c.name + " data.json loaded but its layout wasn't recognised."); mark(c.sys, "unk", "data layout changed"); return; }
+  setAge(c.id, d.generated_at, COPY_STALE_H);
   var n = function(x, dp){ return x == null ? "—" : Number(x).toLocaleString("en-US", {maximumFractionDigits: dp || 0, minimumFractionDigits: dp || 0}); };
   var pct = t.gb_planned ? 100 * t.mirrored_gb / t.gb_planned : 0;
   var sp = t.runs_by_species || {};
@@ -1588,8 +1603,10 @@ function renderHerring(r){
     reading("On gannet", n(pct, pct < 10 ? 1 : 0), "% of " + n(t.gb_planned / 1000, 1) + " TB"),
     reading("Phases done", n(t.phases_done), "of " + ph.length)
   ])];
-  nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: n(sp.Atlantic) + " Atlantic and " + n(sp.Pacific) + " Pacific whole-genome Illumina runs."}));
-  nodes.push(el("h4", {cls:"mini", text: n(t.mirrored_gb, 1) + " GB mirrored · " + n(t.projects_complete) + " of " + n(t.projects) + " projects complete"}));
+  var spl = Object.keys(sp).map(function(k){ return n(sp[k]) + " " + k; });
+  if (spl.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: (spl.length > 1 ? spl.slice(0, -1).join(", ") + " and " + spl[spl.length - 1] : spl[0]) + " whole-genome Illumina runs" + (t.plants ? " from " + n(t.plants) + " plants" : "") + "."}));
+  var of = t.rows && t.rows !== t.projects ? n(t.rows) + " datasets" : n(t.projects) + " projects";
+  nodes.push(el("h4", {cls:"mini", text: n(t.mirrored_gb, 1) + " GB mirrored · " + n(t.projects_complete) + " of " + of + " complete"}));
   nodes.push(bar(pct, "ok"));
   var cur = ph.filter(function(p){ return p.status === "in_progress"; });
   if (cur.length) nodes.push(el("ul", {cls:"plain"}, cur.map(function(p){
@@ -1610,22 +1627,22 @@ function renderHerring(r){
   }
   var waiting = pr.length - active.length;
   var foot = [];
-  if (waiting) foot.push(waiting + " project" + (waiting > 1 ? "s" : "") + " waiting for the nightly mirror on raven");
+  if (waiting) foot.push(waiting + (t.rows && t.rows !== t.projects ? " dataset" : " project") + (waiting > 1 ? "s" : "") + " waiting for the nightly mirror on raven");
   if (d.commit) foot.push("built from " + d.commit);
   if (foot.length) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px"}, [foot.join("; ") + "."]));
   var warns = [];
   if (d.ena_available === false) warns.push("ENA could not be read for every project.");
   if (d.mirror_available === false) warns.push("The gannet mirror could not be read.");
   if (warns.length) nodes.push(el("p", {cls:"err", text: warns.join(" ")}));
-  body("p-herring", nodes);
+  body(c.id, nodes);
   var h = hoursSince(d.generated_at);
-  if (h != null && h > HERRING_STALE_H) issue("Herring", "warn", "Herring Copy dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
-  else if (d.mirror_available === false) issue("Herring", "warn", "Herring Copy can't read the gannet mirror");
-  else mark("Herring", "ok", n(pct, pct < 10 ? 1 : 0) + "% on gannet" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
+  if (h != null && h > COPY_STALE_H) issue(c.sys, "warn", c.name + " dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
+  else if (d.mirror_available === false) issue(c.sys, "warn", c.name + " can't read the gannet mirror");
+  else mark(c.sys, "ok", n(pct, pct < 10 ? 1 : 0) + "% on gannet" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
@@ -1737,10 +1754,11 @@ function load(){
     settle(getAcantha()),
     settle(getSafs()),
     settle(getJSON(NOTEBOOKS_URL)),
-    settle(getJSON(HERRING_PAGE + "data.json")),
+    settle(getJSON(COPY[0].page + "data.json")),
     settle(getArec()),
     settle(getWgbs(WGBS[0].page)),
-    settle(getWgbs(WGBS[1].page))
+    settle(getWgbs(WGBS[1].page)),
+    settle(getJSON(COPY[1].page + "data.json"))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -1751,7 +1769,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderHerring(R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
