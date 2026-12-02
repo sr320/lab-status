@@ -71,6 +71,27 @@ def user_name(uid, cache={}):
     return cache[uid]
 
 
+def summary(cpu, load1, mem_used, mem_total, user_rows, procs):
+    """One plain sentence for Siri / Shortcuts to read aloud."""
+    gb = 1 << 30
+    parts = [f"Raven is at {round(cpu)} percent CPU with a load of {round(load1)}, "
+             f"using {round(mem_used / gb)} of {round(mem_total / gb)} gigabytes of memory."]
+    busy = [u["user"] for u in user_rows if u["user"] != "root" and u["cpu"] >= 50][:3]
+    if busy:
+        who = busy[0] if len(busy) == 1 else ", ".join(busy[:-1]) + " and " + busy[-1]
+        parts.append(f"Busy users: {who}.")
+    jobs = []
+    for p in procs:
+        if p["user"] != "root" and p["cpu"] >= 50 and p["name"] not in jobs:
+            jobs.append(p["name"])
+    if jobs:
+        parts.append("Top jobs: " + " and ".join(jobs[:2]) + ".")
+    else:
+        parts.append("Nothing heavy is running.")
+    parts.append("As of " + time.strftime("%-I:%M %p") + ".")
+    return " ".join(parts)
+
+
 def main(out):
     c0, p0, t0 = cpu_times(), proc_ticks(), time.monotonic()
     time.sleep(SAMPLE_S)
@@ -109,15 +130,19 @@ def main(out):
         u["cpu"] = round(u["cpu"], 1)
         u["mem_percent"] = round(100 * u["mem_bytes"] / mem_total, 1)
 
+    load = [round(x, 2) for x in os.getloadavg()]
+    cpu_all = pct(c0["cpu"], c1["cpu"])
+    mem_used = mem_total - mem["MemAvailable"]
     doc = {
         "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "host": os.uname().nodename,
         "uptime_s": int(uptime_s),
-        "load": [round(x, 2) for x in os.getloadavg()],
-        "cpu_percent": pct(c0["cpu"], c1["cpu"]),
+        "summary": summary(cpu_all, load[0], mem_used, mem_total, user_rows, procs),
+        "load": load,
+        "cpu_percent": cpu_all,
         "cores": cores,
         "memory": {"total": mem_total, "available": mem["MemAvailable"],
-                   "used": mem_total - mem["MemAvailable"],
+                   "used": mem_used,
                    "swap_total": mem["SwapTotal"], "swap_used": mem["SwapTotal"] - mem["SwapFree"]},
         "tasks": len(p1),
         "users": user_rows[:10],

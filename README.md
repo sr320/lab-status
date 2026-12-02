@@ -38,6 +38,8 @@ To stop it: remove the `trigger_scrape.sh` line from the crontab on raven and de
 
 Raven isn't reachable from outside UW, so it pushes its own numbers. A cron in sr320's crontab on raven runs `~/lab-status-live/raven_live.sh` every 5 minutes (copies of `scripts/raven_live.sh` and `scripts/raven_live.py`). It samples `/proc` for 2 seconds (per-core CPU, load, memory, per-user totals, top processes by name only) and force-pushes `raven-live.json` as the only commit on the `raven-live` branch, using a deploy key (`~/.ssh/lab_status_deploy`) that can write to this repo only. The page reads it through the GitHub contents API, which caches for 60 seconds.
 
+The JSON also has a `summary` field: one plain sentence (CPU, load, memory, busy users, top two jobs, and raven's local time) for reading aloud. A "Raven right now" Siri Shortcut needs three actions: **Get Contents of URL** `https://raw.githubusercontent.com/sr320/lab-status/raven-live/raven-live.json`, **Get Dictionary Value** `summary`, **Speak Text**. The raw URL can lag by up to about 5 minutes; for fresher numbers use `https://api.github.com/repos/sr320/lab-status/contents/raven-live.json?ref=raven-live` with the header `Accept: application/vnd.github.raw`.
+
 To stop it: remove the `raven_live.sh` line from the crontab on raven and delete the "raven live stats" deploy key in the repo settings.
 
 ## klone by person
