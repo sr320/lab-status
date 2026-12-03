@@ -287,6 +287,15 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     </div>
 
     <div>
+      <h2>Virginica Genomics <a href="https://robertslab.github.io/project-virginica-genomics/" target="_blank" rel="noopener">project-virginica-genomics</a></h2>
+      <p class="sub">Public eastern oyster methylation, RNA-seq and WGS data, reprocessed on standardized assemblies.</p>
+      <section class="panel" id="p-virginica">
+        <h3>Pipeline progress <span class="age" data-age></span></h3>
+        <div data-body><p class="muted">Loading…</p></div>
+      </section>
+    </div>
+
+    <div>
       <h2>Conditioning Atlas <a href="https://sr320.github.io/conditioning-atlas/" target="_blank" rel="noopener">sr320.github.io/conditioning-atlas</a></h2>
       <p class="sub">Priming windows, doses and persistence of induced environmental memory in marine invertebrates, one row per experiment.</p>
       <section class="panel" id="p-atlas">
@@ -397,8 +406,9 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     <a href="https://github.com/RobertsLab/shore-line/tree/seneye-data" target="_blank" rel="noopener">seneye-data</a> branch, the
     <a href="https://github.com/RobertsLab/resources/tree/server-status/status" target="_blank" rel="noopener">server-status</a> branch, the
     <a href="https://sr320.github.io/AREE/" target="_blank" rel="noopener">AREE site</a>, the
-    <a href="https://robertslab.github.io/project-white-whale/" target="_blank" rel="noopener">White Whale</a> and
-    <a href="https://sr320.github.io/project-red-whale/" target="_blank" rel="noopener">Red Whale</a> dashboards, the
+    <a href="https://robertslab.github.io/project-white-whale/" target="_blank" rel="noopener">White Whale</a>,
+    <a href="https://sr320.github.io/project-red-whale/" target="_blank" rel="noopener">Red Whale</a> and
+    <a href="https://robertslab.github.io/project-virginica-genomics/" target="_blank" rel="noopener">Virginica Genomics</a> dashboards, the
     <a href="https://sr320.github.io/conditioning-atlas/" target="_blank" rel="noopener">Conditioning Atlas</a>, the
     <a href="https://sr320.github.io/project-cpg-me/" target="_blank" rel="noopener">CpG O/E Atlas</a>, the
     <a href="https://sr320.github.io/framework-sentinel/" target="_blank" rel="noopener">Framework Sentinel</a>, the
@@ -446,7 +456,8 @@ var AREE_URL    = "https://sr320.github.io/AREE/dashboard/data.json";
 // Project Red Whale (eastern oyster) vendors White Whale's tool (`whale build-dashboard`, every 3 hours), so one renderer reads both.
 var WHALES = [
   {id:"p-whale", sys:"White Whale", url:"https://robertslab.github.io/project-white-whale/data.json"},
-  {id:"p-redwhale", sys:"Red Whale", url:"https://sr320.github.io/project-red-whale/data.json"}
+  {id:"p-redwhale", sys:"Red Whale", url:"https://sr320.github.io/project-red-whale/data.json"},
+  {id:"p-virginica", sys:"Virginica", url:"https://robertslab.github.io/project-virginica-genomics/data.json"}
 ];
 var WHALE_STALE_H = 8;
 // The Conditioning Atlas publishes one self-contained page; its data and "built <date>" footer are read out of that page,
@@ -1659,7 +1670,7 @@ function renderCopy(c, r){
 }
 
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
@@ -1776,7 +1787,8 @@ function load(){
     settle(getWgbs(WGBS[0].page)),
     settle(getWgbs(WGBS[1].page)),
     settle(getJSON(COPY[1].page + "data.json")),
-    settle(getJSON(WHALES[1].url))
+    settle(getJSON(WHALES[1].url)),
+    settle(getJSON(WHALES[2].url))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -1787,7 +1799,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
