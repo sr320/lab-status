@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs hourly from sr320's scrontab on klone (`scrontab -e`):
-#   #SCRON --account=srlab --partition=ckpt --time=00:10:00 --mem=1G
+#   #SCRON --account=srlab --partition=compute --time=00:10:00 --mem=1G
 #   7 * * * * $HOME/lab-status-live/klone_usage.sh >> $HOME/lab-status-live/klone_usage.log 2>&1
 # Collects per-user Slurm usage for the lab's accounts and force-pushes it as
 # the only commit on the klone-usage branch of sr320/lab-status, using a
