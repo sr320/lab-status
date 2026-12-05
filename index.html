@@ -528,6 +528,9 @@ var REFRESH_MS = 5 * 60 * 1000;
 var HOST_STALE_H = 1.5, DAILY_STALE_H = 30, SENEYE_STALE_H = 1, WQ_STALE_D = 10;
 var PART_WARN = 75, PART_BAD = 90;
 var DISK_WARN = 80, DISK_BAD = 95;  // % of quota on klone home and gscratch
+// raven's disk table comes from the daily df snapshot (raven_stats) relayed in the server-status feeds, the same one the
+// Computing Hardware handbook page shows; same 75% / 90% colours and 30-hour staleness as that page.
+var RAVEN_DISK_WARN = 75, RAVEN_DISK_BAD = 90, RAVEN_DISK_STALE_H = 30;
 
 /* ---------- helpers ---------- */
 function $(s, r){ return (r || document).querySelector(s); }
@@ -736,8 +739,36 @@ function ravenLiveFresh(r){ var h = r && r.ok ? hoursSince(r.v.generated) : null
 function gib(b){ return (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1) + " GB"; }
 function dur(s){ return s < 3600 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " days"; }
 
-function renderRavenLive(r){
-  if (!r.ok){ fail("p-ravenlive", "No live snapshot from raven yet (" + r.e.message + ")."); return; }
+function ravenDisks(docs){
+  var best = null;
+  docs.forEach(function(r){
+    var s = r && r.ok && r.v && r.v.raven_stats, t = s && Date.parse(s.generated);
+    if (!s || isNaN(t) || (best && best.t >= t)) return;
+    best = {t: t, generated: s.generated, disks: s.disks || []};
+  });
+  if (!best || !best.disks.length) return [];
+  var stale = hoursSince(best.generated) > RAVEN_DISK_STALE_H;
+  var rows = best.disks.slice().sort(function(a, b){ return b.use_percent - a.use_percent; }).map(function(k){
+    var lv = level(k.use_percent, RAVEN_DISK_WARN, RAVEN_DISK_BAD);
+    if (lv === "bad") issue("raven", "warn", k.mount + " is " + k.use_percent + "% full");
+    return el("tr", {}, [
+      el("td", {title: k.filesystem || "", text: k.mount}),
+      el("td", {cls:"r num", text: k.size || "—"}),
+      el("td", {cls:"r num", text: k.used || "—"}),
+      el("td", {cls:"r num", text: k.available || "—"}),
+      el("td", {style:"width:22%"}, [bar(k.use_percent, lv)]),
+      el("td", {cls:"r num", text: k.use_percent + "%"})
+    ]);
+  });
+  return [el("h4", {cls:"mini", text:"Disk space"}), el("div", {cls:"scroll"}, [el("table", {}, [
+    el("thead", {}, [el("tr", {}, [el("th", {text:"Mount"}), el("th", {cls:"r", text:"Size"}), el("th", {cls:"r", text:"Used"}), el("th", {cls:"r", text:"Free"}), el("th", {text:""}), el("th", {cls:"r", text:"Use"})])]),
+    el("tbody", {}, rows)])]),
+    el("p", {cls: stale ? "err" : "muted", style:"margin:4px 0 0;font-size:13px", text: "From raven's daily df snapshot, " + ago(best.generated) + (stale ? "; stale, the snapshot cron on raven may have stopped." : ".")})];
+}
+
+function renderRavenLive(r, ext, int){
+  var disk = ravenDisks([ext, int]);
+  if (!r.ok){ fail("p-ravenlive", "No live snapshot from raven yet (" + r.e.message + ")."); if (disk.length) body("p-ravenlive", [el("p", {cls:"err", text:"No live snapshot from raven yet (" + r.e.message + ")."})].concat(disk)); return; }
   var d = r.v, m = d.memory, ncores = (d.cores || []).length;
   setAge("p-ravenlive", d.generated, RAVEN_LIVE_STALE_MIN / 60);
   var nodes = [el("div", {cls:"readings"}, [
@@ -750,6 +781,7 @@ function renderRavenLive(r){
     var b = el("b", {cls: level(c, 70, 95)}); b.style.height = Math.max(0, Math.min(100, c)) + "%";
     return el("i", {title: "core " + i + ": " + fmt(c, 0) + "%"}, [b]);
   })));
+  nodes.push.apply(nodes, disk);
   if (d.users && d.users.length){
     nodes.push(el("h4", {cls:"mini", text:"By user"}));
     nodes.push(el("div", {cls:"scroll"}, [el("table", {}, [el("thead", {}, [el("tr", {}, [el("th", {text:"User"}), el("th", {cls:"r", text:"Cores in use"}), el("th", {cls:"r", text:"Memory"}), el("th", {cls:"r", text:"Processes"})])]),
@@ -1854,7 +1886,7 @@ function load(){
     var jobs = [
       function(){ renderSeneye(R[2], R[3]); }, function(){ renderCam(R[4]); }, function(){ renderWQ(R[5]); },
       function(){ renderInLab(R[6]); },
-      function(){ renderHosts(ext, int, R[7]); }, function(){ renderRavenLive(R[7]); },
+      function(){ renderHosts(ext, int, R[7]); }, function(){ renderRavenLive(R[7], ext, int); },
       function(){ renderKlone(ext); }, function(){ renderAREE(R[8]); },
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
