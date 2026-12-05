@@ -397,16 +397,16 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     </div>
 
     <div>
-      <h2>Computing <a href="https://robertslab.github.io/resources/Computing-Hardware/" target="_blank" rel="noopener">Handbook page</a></h2>
-      <p class="sub">Network checks, raven's 5-minute snapshot, klone's daily allocation report and hourly per-person usage.</p>
+      <h2>Oyster Broodstock CAP <a href="https://oysterseed.farm/field-conditions/" target="_blank" rel="noopener">oysterseed.farm</a></h2>
+      <p class="sub">Public environmental data near each field site and hatchery, and activity in the project's GitHub repos.</p>
 
-      <section class="panel" id="p-hosts">
-        <h3>Reachable? <span class="age" data-age></span></h3>
+      <section class="panel" id="p-fieldcond">
+        <h3>Field site conditions <a href="https://oysterseed.farm/field-conditions/" target="_blank" rel="noopener">map</a> <span class="age" data-age></span></h3>
         <div data-body><p class="muted">Loading…</p></div>
       </section>
 
-      <section class="panel" id="p-klone">
-        <h3>klone allocation <span class="age" data-age></span></h3>
+      <section class="panel" id="p-broodstock">
+        <h3>oyster-broodstock on GitHub <a href="https://github.com/oyster-broodstock" target="_blank" rel="noopener">github.com/oyster-broodstock</a> <span class="age" data-age></span></h3>
         <div data-body><p class="muted">Loading…</p></div>
       </section>
     </div>
@@ -432,7 +432,9 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     <a href="https://robertslab.github.io/acantha/" target="_blank" rel="noopener">Acantha</a> site, the
     <a href="https://sr320.github.io/safs-connector/" target="_blank" rel="noopener">SAFS Connector</a>, the
     <a href="https://robertslab.info/notebooks.html" target="_blank" rel="noopener">lab notebook</a> feeds, the
-    <a href="https://github.com/RobertsLab" target="_blank" rel="noopener">RobertsLab GitHub</a>,
+    <a href="https://oysterseed.farm/field-conditions/" target="_blank" rel="noopener">Broodstock CAP field conditions</a>, the
+    <a href="https://github.com/oyster-broodstock" target="_blank" rel="noopener">oyster-broodstock</a> and
+    <a href="https://github.com/RobertsLab" target="_blank" rel="noopener">RobertsLab</a> GitHub orgs,
     <a href="https://packetbroker.net/" target="_blank" rel="noopener">Packet Broker</a>'s public gateway record and
     <a href="https://status.claude.com" target="_blank" rel="noopener">status.claude.com</a>.
     A green host light only means it answered on the network.
@@ -458,6 +460,12 @@ var CLAUDE_URL  = "https://raw.githubusercontent.com/sr320/lab-status/calendar-d
 var NOTEBOOKS_URL = "https://raw.githubusercontent.com/sr320/lab-status/calendar-data/notebooks.json";
 var NOTEBOOK_ACTIVE_D = 14;
 var GITHUB_URL  = "https://raw.githubusercontent.com/sr320/lab-status/calendar-data/github.json";
+// The oyster-broodstock org's repos, issues and pull requests, written by scripts/broodstock.py in the 15-minute Action.
+var BROODSTOCK_URL = "https://raw.githubusercontent.com/sr320/lab-status/calendar-data/broodstock.json";
+// The Broodstock CAP field-conditions site (oyster-broodstock/field-conditions) rebuilds data/summary.json hourly from
+// public stations near each grow-out site and hatchery; it allows cross-origin reads.
+var FIELD_URL = "https://oysterseed.farm/field-conditions/data/summary.json";
+var FIELD_STALE_H = 6, BROODSTOCK_STALE_H = 2;
 var CLAUDE_STATUS_URL = "https://status.claude.com/api/v2/summary.json";
 var CALENDAR_URL = "https://calendar.google.com/calendar/embed?src=mrc305%40gmail.com&ctz=America%2FLos_Angeles";
 var SENEYE_URL  = "https://raw.githubusercontent.com/RobertsLab/shore-line/seneye-data/seneye.json";
@@ -580,7 +588,8 @@ function setAge(id, iso, staleH){
   if (iso) a.title = new Date(iso).toLocaleString();
 }
 function body(id, nodes){
-  var b = $("#" + id + " [data-body]"); b.replaceChildren.apply(b, nodes);
+  var b = $("#" + id + " [data-body]"); if (!b) return;  // renderHosts and renderKlone still run for the summary lights
+  b.replaceChildren.apply(b, nodes);
   // on phones .cards tables stack each row; the header text becomes a label on each cell
   b.querySelectorAll("table.cards").forEach(function(t){
     var hs = Array.prototype.map.call(t.querySelectorAll("thead th"), function(h){ return h.textContent; });
@@ -1760,14 +1769,81 @@ function renderNamaCush(r){
   else mark(sys, "ok", n(t.fish_on_gannet) + "/" + n(t.fish) + " HiFi fish on gannet" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
+/* ---------- Oyster Broodstock CAP ---------- */
+function renderField(r){
+  var id = "p-fieldcond", sys = "Field sites";
+  if (!r.ok){ fail(id, "Field conditions not reachable (" + r.e.message + ")."); mark(sys, "unk", "site not reachable"); return; }
+  var d = r.v, sites = d.sites;
+  if (!Array.isArray(sites)){ fail(id, "Field conditions loaded but the layout wasn't recognised."); mark(sys, "unk", "data layout changed"); return; }
+  setAge(id, d.generated_at, FIELD_STALE_H);
+  var v = function(x, dp, u){ return x == null ? "—" : fmt(x, dp) + (u || ""); };
+  var groups = [["field", "Grow-out sites"], ["hatchery", "Hatcheries"]];
+  var nodes = [];
+  groups.forEach(function(g){
+    var rows = sites.filter(function(s){ return s.kind === g[0]; });
+    if (!rows.length) return;
+    nodes.push(el("h4", {cls:"mini", text: g[1]}));
+    nodes.push(el("div", {cls:"scroll"}, [el("table", {cls:"cards"}, [
+      el("thead", {}, [el("tr", {}, [el("th", {text:"Site"}), el("th", {cls:"r", text:"Water"}), el("th", {cls:"r", text:"Salinity"}), el("th", {cls:"r", text:"Air"}), el("th", {cls:"r", text:"Rain 72 h"})])]),
+      el("tbody", {}, rows.map(function(s){
+        var wt = s.water_temp_c, sal = s.salinity_psu, air = s.air_temp_c;
+        return el("tr", {title: s.context || ""}, [
+          el("td", {}, [el("a", {href: "https://oysterseed.farm/field-conditions/site.html?id=" + encodeURIComponent(s.id), target:"_blank", rel:"noopener", text: s.name.replace(/ \(.*\)$/, "")}), el("span", {cls:"muted", style:"font-size:12px", text: " " + (s.coast || "")})]),
+          el("td", {cls:"r num", title: wt ? wt.station + ", " + fmt(wt.distance_km, 0) + " km, " + ago(wt.t) : "", text: v(wt && wt.v, 1, " °C")}),
+          el("td", {cls:"r num", title: sal ? sal.station + ", " + ago(sal.t) : "", text: v(sal && sal.v, 1)}),
+          el("td", {cls:"r num", text: v(air && air.v, 1, " °C")}),
+          el("td", {cls:"r num", text: v(s.rain_72h_mm, 1, " mm")})
+        ]);
+      }))])]));
+  });
+  var noWater = sites.filter(function(s){ return !s.water_temp_c; }).length;
+  nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "Nearest public stations to each site; hover a reading for the station and its distance." + (noWater ? " " + noWater + " of " + sites.length + " sites have no water station nearby yet." : "")}));
+  body(id, nodes);
+  var h = hoursSince(d.generated_at);
+  if (h != null && h > FIELD_STALE_H) issue(sys, "warn", "Field conditions are " + ago(d.generated_at).replace(" ago", "") + " old");
+  else mark(sys, "ok", (sites.length - noWater) + " of " + sites.length + " sites with water temperature");
+}
+
+function renderBroodstock(r){
+  var id = "p-broodstock", sys = "Broodstock";
+  if (!r.ok){
+    fail(id, /HTTP 404/.test(r.e.message) ? "Not set up yet: the Action hasn't written broodstock.json." : "oyster-broodstock summary not reachable (" + r.e.message + ").");
+    mark(sys, "unk", "no summary yet"); return;
+  }
+  var d = r.v, repos = d.repos || [];
+  setAge(id, d.updated_at, BROODSTOCK_STALE_H);
+  var nodes = [el("div", {cls:"readings"}, [
+    reading("Commits, last " + d.days + " days", String(d.total)),
+    reading("Active repos", String(repos.filter(function(x){ return x.commits; }).length), "of " + repos.length),
+    reading("Open issues", String(d.open_issues)),
+    reading("Open PRs", String(d.open_prs))
+  ])];
+  if (d.people && d.people.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: "Committing this week: " + d.people.join(", ") + "."}));
+  nodes.push(el("div", {cls:"scroll"}, [el("table", {}, [
+    el("thead", {}, [el("tr", {}, [el("th", {text:"Repo"}), el("th", {text:"Latest commit"}), el("th", {cls:"r", text:"Week"}), el("th", {cls:"r", text:"Issues"})])]),
+    el("tbody", {}, repos.map(function(x){
+      var last = x.last;
+      return el("tr", {title: x.description || ""}, [
+        el("td", {}, [el("a", {href: x.url, target:"_blank", rel:"noopener", text: x.repo}), x.pages ? el("a", {href: x.pages, target:"_blank", rel:"noopener", cls:"muted", style:"font-size:12px", text:" site"}) : null]),
+        el("td", {style:"font-size:13px"}, last ? [el("a", {href: last.url, target:"_blank", rel:"noopener", text: last.msg}), el("span", {cls:"muted", text:" · " + ago(last.at)})] : [el("span", {cls:"muted", text:"—"})]),
+        el("td", {cls:"r num", title: x.people.join(", "), text: x.commits ? String(x.commits) : "·"}),
+        el("td", {cls:"r num", text: x.open_issues + (x.open_prs ? " + " + x.open_prs + " PR" : "")})
+      ]);
+    }))])]));
+  body(id, nodes);
+  var h = hoursSince(d.updated_at);
+  if (h != null && h > BROODSTOCK_STALE_H) issue(sys, "warn", "oyster-broodstock summary is " + ago(d.updated_at).replace(" ago", "") + " old");
+  else mark(sys, "ok", d.total + " commits this week, " + d.open_issues + " open issues");
+}
+
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","#p-hosts"],["klone","#p-klone"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
     var st = state[s[0]] || {lv:"unk", note:"no data"};
     var lbl = {ok:"OK", warn:"Check", bad:"Problem", unk:"Unknown"}[st.lv];
-    return el("a", {cls:"light", href:s[1], "data-s":st.lv}, [el("b", {text: s[0]}), el("span", {text: lbl + ": " + st.note})]);
+    return el("a", {cls:"light", href:s[1], target: /^http/.test(s[1]) ? "_blank" : null, rel: /^http/.test(s[1]) ? "noopener" : null, "data-s":st.lv}, [el("b", {text: s[0]}), el("span", {text: lbl + ": " + st.note})]);
   }));
   var order = {bad:0, warn:1};
   var list = issues.slice().sort(function(a, b){ return order[a.lv] - order[b.lv]; });
@@ -1880,7 +1956,9 @@ function load(){
     settle(getJSON(COPY[1].page + "data.json")),
     settle(getJSON(WHALES[1].url)),
     settle(getJSON(WHALES[2].url)),
-    settle(getJSON(NAMA_URL))
+    settle(getJSON(NAMA_URL)),
+    settle(getJSON(FIELD_URL)),
+    settle(getJSON(BROODSTOCK_URL))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -1891,7 +1969,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
