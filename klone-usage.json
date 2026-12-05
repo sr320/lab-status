@@ -1,0 +1,722 @@
+{
+ "generated": "2026-12-05T23:07:12Z",
+ "accounts": [
+  "srlab",
+  "coenv"
+ ],
+ "window_days": 7,
+ "users": [
+  {
+   "user": "sr320",
+   "lab": true,
+   "now": {
+    "running": 40,
+    "pending": 9,
+    "cpus": 455,
+    "mem_gb": 1801.0,
+    "pending_cpus": 48,
+    "partitions": {
+     "cpu-g2-mem2x-srlab/cpu-g2-mem2x": 2,
+     "compute-coenv/compute": 1,
+     "ckpt-srlab/ckpt-all": 452
+    },
+    "groups": {
+     "srlab": 2,
+     "coenv": 1,
+     "ckpt": 452
+    },
+    "pending_reasons": {
+     "BeginTime": 1,
+     "None": 3
+    }
+   },
+   "window": {
+    "cpu_hours": 37253.8,
+    "ckpt_cpu_hours": 36641.1,
+    "groups": {
+     "coenv": 558.5,
+     "srlab": 54.2,
+     "ckpt": 36641.1
+    },
+    "jobs": 14085,
+    "completed": 13429,
+    "problems": {
+     "FAILED": 193,
+     "CANCELLED": 453,
+     "PREEMPTED": 6,
+     "TIMEOUT": 2,
+     "OUT_OF_MEMORY": 1
+    }
+   }
+  },
+  {
+   "user": "other coenv",
+   "lab": false,
+   "now": {
+    "running": 3,
+    "pending": 2,
+    "cpus": 58,
+    "mem_gb": 530.0,
+    "pending_cpus": 250,
+    "partitions": {
+     "cpu-g2-coenv/cpu-g2": 58
+    },
+    "groups": {
+     "coenv": 58
+    },
+    "pending_reasons": {
+     "user env retrieval failed requeued held": 2
+    }
+   },
+   "window": {
+    "cpu_hours": 37954.5,
+    "ckpt_cpu_hours": 0.0,
+    "groups": {
+     "coenv": 37954.5
+    },
+    "jobs": 7701,
+    "completed": 7488,
+    "problems": {
+     "TIMEOUT": 67,
+     "FAILED": 69,
+     "CANCELLED": 77
+    }
+   }
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-11-29",
+   "own": 314.4,
+   "ckpt": 8716.5,
+   "groups": {
+    "coenv": 314.4,
+    "ckpt": 8716.5
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "own": 29.8,
+   "ckpt": 3706.4,
+   "groups": {
+    "coenv": 29.8,
+    "ckpt": 3706.4
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "own": 11.1,
+   "ckpt": 18.7,
+   "groups": {
+    "coenv": 4.3,
+    "srlab": 6.8,
+    "ckpt": 18.7
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "own": 18.0,
+   "ckpt": 608.2,
+   "groups": {
+    "srlab": 16.8,
+    "coenv": 1.2,
+    "ckpt": 608.2
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "own": 78.5,
+   "ckpt": 9626.3,
+   "groups": {
+    "coenv": 76.8,
+    "srlab": 1.7,
+    "ckpt": 9626.3
+   }
+  },
+  {
+   "date": "2026-12-04",
+   "own": 106.3,
+   "ckpt": 8349.2,
+   "groups": {
+    "coenv": 95.4,
+    "srlab": 11.0,
+    "ckpt": 8349.2
+   }
+  },
+  {
+   "date": "2026-12-05",
+   "own": 54.6,
+   "ckpt": 5615.7,
+   "groups": {
+    "coenv": 36.7,
+    "srlab": 17.9,
+    "ckpt": 5615.7
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "id": "43871096",
+   "user": "sr320",
+   "partition": "cpu-g2-mem2x",
+   "group": "srlab",
+   "name": "rw_meth",
+   "state": "RUNNING",
+   "elapsed_s": 6505,
+   "cpus": 2,
+   "nodes": "n3439",
+   "reason": null
+  },
+  {
+   "id": "43871114",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-TRIM_GALORE_(SRR2838\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 6406,
+   "cpus": 8,
+   "nodes": "n3248",
+   "reason": null
+  },
+  {
+   "id": "43871229",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3277",
+   "reason": null
+  },
+  {
+   "id": "43871231",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3336",
+   "reason": null
+  },
+  {
+   "id": "43871233",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3342",
+   "reason": null
+  },
+  {
+   "id": "43871234",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3344",
+   "reason": null
+  },
+  {
+   "id": "43871236",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3358",
+   "reason": null
+  },
+  {
+   "id": "43871237",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3374",
+   "reason": null
+  },
+  {
+   "id": "43871238",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3379",
+   "reason": null
+  },
+  {
+   "id": "43871260",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5999,
+   "cpus": 12,
+   "nodes": "n3388",
+   "reason": null
+  },
+  {
+   "id": "43871271",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5864,
+   "cpus": 12,
+   "nodes": "n3421",
+   "reason": null
+  },
+  {
+   "id": "43871273",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 5864,
+   "cpus": 12,
+   "nodes": "n3428",
+   "reason": null
+  },
+  {
+   "id": "43872418",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 3562,
+   "cpus": 12,
+   "nodes": "n3426",
+   "reason": null
+  },
+  {
+   "id": "43873193",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 2238,
+   "cpus": 12,
+   "nodes": "n3382",
+   "reason": null
+  },
+  {
+   "id": "43873676",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 899,
+   "cpus": 12,
+   "nodes": "n3272",
+   "reason": null
+  },
+  {
+   "id": "43873690",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 899,
+   "cpus": 12,
+   "nodes": "n3273",
+   "reason": null
+  },
+  {
+   "id": "43873756",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 767,
+   "cpus": 12,
+   "nodes": "n3274",
+   "reason": null
+  },
+  {
+   "id": "43873786",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 635,
+   "cpus": 12,
+   "nodes": "n3384",
+   "reason": null
+  },
+  {
+   "id": "43873787",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 635,
+   "cpus": 12,
+   "nodes": "n3292",
+   "reason": null
+  },
+  {
+   "id": "43873812",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 503,
+   "cpus": 12,
+   "nodes": "n3233",
+   "reason": null
+  },
+  {
+   "id": "43873816",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 503,
+   "cpus": 12,
+   "nodes": "n3278",
+   "reason": null
+  },
+  {
+   "id": "43873836",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 371,
+   "cpus": 12,
+   "nodes": "n3042",
+   "reason": null
+  },
+  {
+   "id": "43873837",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 371,
+   "cpus": 12,
+   "nodes": "n3337",
+   "reason": null
+  },
+  {
+   "id": "43873838",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 371,
+   "cpus": 12,
+   "nodes": "n3342",
+   "reason": null
+  },
+  {
+   "id": "43873857",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3361",
+   "reason": null
+  },
+  {
+   "id": "43873858",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3372",
+   "reason": null
+  },
+  {
+   "id": "43873859",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3296",
+   "reason": null
+  },
+  {
+   "id": "43873860",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3307",
+   "reason": null
+  },
+  {
+   "id": "43873879",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3316",
+   "reason": null
+  },
+  {
+   "id": "43873882",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3324",
+   "reason": null
+  },
+  {
+   "id": "43873883",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3385",
+   "reason": null
+  },
+  {
+   "id": "43873884",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 241,
+   "cpus": 12,
+   "nodes": "n3386",
+   "reason": null
+  },
+  {
+   "id": "43873908",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3214",
+   "reason": null
+  },
+  {
+   "id": "43873909",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3214",
+   "reason": null
+  },
+  {
+   "id": "43873915",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3214",
+   "reason": null
+  },
+  {
+   "id": "43873916",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3220",
+   "reason": null
+  },
+  {
+   "id": "43873917",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3220",
+   "reason": null
+  },
+  {
+   "id": "43873918",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3220",
+   "reason": null
+  },
+  {
+   "id": "43873919",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 113,
+   "cpus": 12,
+   "nodes": "n3251",
+   "reason": null
+  },
+  {
+   "id": "43843386",
+   "user": "sr320",
+   "partition": "compute",
+   "group": "coenv",
+   "name": "klone_usage.sh",
+   "state": "RUNNING",
+   "elapsed_s": 9,
+   "cpus": 1,
+   "nodes": "n3192",
+   "reason": null
+  },
+  {
+   "id": "43843385",
+   "user": "sr320",
+   "partition": "ckpt",
+   "group": "ckpt",
+   "name": "hyakalloc_snapshot.sh",
+   "state": "PENDING",
+   "elapsed_s": null,
+   "cpus": 1,
+   "nodes": null,
+   "reason": "BeginTime"
+  },
+  {
+   "id": "43873952",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "PENDING",
+   "elapsed_s": null,
+   "cpus": 12,
+   "nodes": null,
+   "reason": "None"
+  },
+  {
+   "id": "43873953",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "PENDING",
+   "elapsed_s": null,
+   "cpus": 12,
+   "nodes": null,
+   "reason": "None"
+  },
+  {
+   "id": "43873976",
+   "user": "sr320",
+   "partition": "ckpt-all",
+   "group": "ckpt",
+   "name": "nf-BISMARK_ALIGN_CHUNK_\u2026",
+   "state": "PENDING",
+   "elapsed_s": null,
+   "cpus": 12,
+   "nodes": null,
+   "reason": "None"
+  }
+ ],
+ "jobs_total": 44,
+ "disks": [
+  {
+   "path": "/mmfs1/home/sr320",
+   "total_gb": 2827023.6,
+   "used_gb": 2490321.7,
+   "free_gb": 336701.9,
+   "files": 77249661,
+   "files_total": 100000768
+  },
+  {
+   "path": "/mmfs1/gscratch/srlab",
+   "total_gb": 10240.0,
+   "used_gb": 7000.9,
+   "free_gb": 3239.1,
+   "files": 1311132,
+   "files_total": 10000000
+  },
+  {
+   "path": "/mmfs1/gscratch/coenv",
+   "total_gb": 30720.0,
+   "used_gb": 28373.2,
+   "free_gb": 2346.8,
+   "files": 16111036,
+   "files_total": 30000000
+  },
+  {
+   "path": "/mmfs1/gscratch/scrubbed/sr320",
+   "total_gb": 153600.0,
+   "used_gb": 148463.2,
+   "free_gb": 5136.8,
+   "files": 169661494,
+   "files_total": 1000000000
+  }
+ ]
+}
