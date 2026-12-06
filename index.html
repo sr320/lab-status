@@ -319,6 +319,15 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     </div>
 
     <div>
+      <h2>Pec Pro <a href="https://sr320.github.io/project-pec-pro/" target="_blank" rel="noopener">project-pec-pro</a></h2>
+      <p class="sub">Structural annotation and fold-level virulence discovery for <i>Vibrio pectenicida</i> FHCF-3, the sea star wasting disease pathogen.</p>
+      <section class="panel" id="p-pecpro">
+        <h3>Structures and phases <span class="age" data-age></span></h3>
+        <div data-body><p class="muted">Loading…</p></div>
+      </section>
+    </div>
+
+    <div>
       <h2>Salmon IPNV WGBS <a href="https://sr320.github.io/project-ssal-ipn/" target="_blank" rel="noopener">project-ssal-ipn</a></h2>
       <p class="sub">DNA methylation response of Atlantic salmon to infectious pancreatic necrosis virus: 18 WGBS libraries in three groups.</p>
       <section class="panel" id="p-ssalipn">
@@ -428,7 +437,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     <a href="https://sr320.github.io/AREE-co/" target="_blank" rel="noopener">AREC</a> home page, the
     <a href="https://sr320.github.io/project-herring-copy/" target="_blank" rel="noopener">Herring Copy</a> and
     <a href="https://sr320.github.io/project-zostera-copy/" target="_blank" rel="noopener">Zostera Copy</a> dashboards, the
-    <a href="https://sr320.github.io/project-nama-cush/" target="_blank" rel="noopener">Nama Cush</a> dashboard, the
+    <a href="https://sr320.github.io/project-nama-cush/" target="_blank" rel="noopener">Nama Cush</a> and
+    <a href="https://sr320.github.io/project-pec-pro/" target="_blank" rel="noopener">Pec Pro</a> dashboards, the
     <a href="https://robertslab.github.io/acantha/" target="_blank" rel="noopener">Acantha</a> site, the
     <a href="https://sr320.github.io/safs-connector/" target="_blank" rel="noopener">SAFS Connector</a>, the
     <a href="https://robertslab.info/notebooks.html" target="_blank" rel="noopener">lab notebook</a> feeds, the
@@ -517,6 +527,9 @@ var COPY_STALE_H = 12;
 // so it has its own renderer: eight HiFi fish, public BioProjects mirrored to gannet, phases and open decisions.
 var NAMA_URL = "https://sr320.github.io/project-nama-cush/data.json";
 var NAMA_STALE_H = 12;
+// Project Pec Pro (Vibrio pectenicida structural annotation) rebuilds data.json on every push and every three hours.
+var PEC_URL = "https://sr320.github.io/project-pec-pro/data.json";
+var PEC_STALE_H = 12;
 // The Things Network shares gateway status with Packet Broker's public mapper, which needs no key and allows cross-origin reads.
 // It refreshes every 4 to 12 minutes; rxRate and txRate are packets per hour (its OpenAPI text says per second, which is wrong).
 var TTN_GATEWAY_URL = "https://mapper.packetbroker.net/api/v2/gateways/netID=000013,tenantID=ttn,id=sr320-indoor-01";
@@ -1769,6 +1782,51 @@ function renderNamaCush(r){
   else mark(sys, "ok", n(t.fish_on_gannet) + "/" + n(t.fish) + " HiFi fish on gannet" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
+/* ---------- Project Pec Pro ---------- */
+function renderPecPro(r){
+  var id = "p-pecpro", sys = "Pec Pro";
+  if (!r.ok){ fail(id, "Pec Pro data not reachable (" + r.e.message + ")."); mark(sys, "unk", "site not reachable"); return; }
+  var d = r.v, t = d.totals, ph = d.phases;
+  if (!t || !Array.isArray(ph)){ fail(id, "Pec Pro data.json loaded but its layout wasn't recognised."); mark(sys, "unk", "data layout changed"); return; }
+  setAge(id, d.generated_at, PEC_STALE_H);
+  var n = function(x){ return x == null ? "—" : Number(x).toLocaleString("en-US"); };
+  var sm = (d.phase0 && d.phase0.summary) || {};
+  var pct = t.orfs ? 100 * t.structures_available / t.orfs : 0;
+  var nodes = [el("div", {cls:"readings"}, [
+    reading("Proteins (ORFs)", n(t.orfs)),
+    reading("Structures in hand", n(t.structures_available), Math.round(pct) + "%"),
+    reading("Priority for AF2", n(sm.priority_colabfold_set)),
+    reading("Phases done", n(t.phases_done), "of " + (t.phases || ph.length))
+  ])];
+  var bits = [];
+  if (sm.hypothetical_total != null) bits.push(n(sm.hypothetical_total) + " hypothetical");
+  if (sm.t6ss_core_genes != null) bits.push(n(sm.t6ss_core_genes) + " T6SS core genes (" + n(sm.t6ss_neighborhood_orfs) + " ORFs in their neighbourhoods)");
+  if (sm.toxin_keyword_orfs != null) bits.push(n(sm.toxin_keyword_orfs) + " toxin-keyword ORFs");
+  if (bits.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: (d.organism || "FHCF-3") + ": " + bits.join(", ") + "."}));
+  nodes.push(el("h4", {cls:"mini", text: n(t.structures_available) + " of " + n(t.orfs) + " proteins have a structure"}));
+  nodes.push(bar(pct, "ok"));
+  var cur = ph.filter(function(p){ return p.status === "in_progress"; });
+  if (cur.length) nodes.push(el("ul", {cls:"plain"}, cur.map(function(p){
+    return el("li", {}, [pill("warn", "Phase " + p.id), " " + p.title, p.note ? el("span", {cls:"muted", style:"font-size:13px", text:" · " + p.note}) : null]);
+  })));
+  if (Array.isArray(d.open_decisions) && d.open_decisions.length){
+    nodes.push(el("h4", {cls:"mini", text:"Open decisions"}));
+    nodes.push(el("ul", {cls:"plain"}, d.open_decisions.map(function(x){ return el("li", {style:"font-size:13px", text: typeof x === "string" ? x : (x.title || x.what || JSON.stringify(x))}); })));
+  }
+  var foot = [];
+  if (d.compute && d.compute.cluster) foot.push("Folding on " + d.compute.cluster + (d.compute.gpu ? " (" + d.compute.gpu + ")" : ""));
+  if (d.commit) foot.push("built from " + d.commit);
+  if (foot.length) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: foot.join("; ") + "."}));
+  var missing = (d.sources || []).filter(function(x){ return x.found === false; });
+  if (d.gannet_available === false) nodes.push(el("p", {cls:"err", text:"The gannet project tree could not be read."}));
+  if (missing.length) nodes.push(el("p", {cls:"err", text:"Not found: " + missing.map(function(x){ return x.what; }).join(", ") + "."}));
+  body(id, nodes);
+  var h = hoursSince(d.generated_at);
+  if (h != null && h > PEC_STALE_H) issue(sys, "warn", "Pec Pro dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
+  else if (d.gannet_available === false) issue(sys, "warn", "Pec Pro can't read gannet");
+  else mark(sys, "ok", n(t.structures_available) + "/" + n(t.orfs) + " structures" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
+}
+
 /* ---------- Oyster Broodstock CAP ---------- */
 function renderField(r){
   var id = "p-fieldcond", sys = "Field sites";
@@ -1837,7 +1895,7 @@ function renderBroodstock(r){
 }
 
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
@@ -1958,7 +2016,8 @@ function load(){
     settle(getJSON(WHALES[2].url)),
     settle(getJSON(NAMA_URL)),
     settle(getJSON(FIELD_URL)),
-    settle(getJSON(BROODSTOCK_URL))
+    settle(getJSON(BROODSTOCK_URL)),
+    settle(getJSON(PEC_URL))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -1969,7 +2028,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
