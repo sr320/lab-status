@@ -1,0 +1,144 @@
+{
+ "updated_at": "2026-12-06T00:03:40+00:00",
+ "org": "RobertsLab",
+ "days": 7,
+ "total": 12,
+ "people": [
+  "Ariana",
+  "Sam",
+  "Steven"
+ ],
+ "repos": [
+  {
+   "repo": "sams-notebook",
+   "url": "https://github.com/RobertsLab/sams-notebook",
+   "commits": 5,
+   "people": [
+    "Sam"
+   ],
+   "last_at": "2026-12-04T23:50:00Z"
+  },
+  {
+   "repo": "lab-website",
+   "url": "https://github.com/RobertsLab/lab-website",
+   "commits": 1,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-04T00:46:32Z"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning",
+   "commits": 4,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-02T01:53:51Z"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics",
+   "commits": 1,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-01T21:56:03Z"
+  },
+  {
+   "repo": "project-white-whale",
+   "url": "https://github.com/RobertsLab/project-white-whale",
+   "commits": 1,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-11-29T22:04:33Z"
+  }
+ ],
+ "recent": [
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-04T23:50:00Z",
+   "msg": "render 20261204 resazurin nb on laptop",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/0feaff08a23b570d4fb2cdbd8682912a8de1e281"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-04T23:36:33Z",
+   "msg": "add knitted MD files to 20261204 nb post dir",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/7f8072136cb75f56f55a52d709cc2f7478641362"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-04T23:36:05Z",
+   "msg": "initial commit 20261204 lifestage resazurin analysis nb",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/add356f909c2ebdee47fa3f79faf3120db4f948b"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-04T17:23:05Z",
+   "msg": "render 20261120 resazurin nb on laptop",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/3e3492e6ce1e8c1838965d58e7be330f948ff52a"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-04T17:16:08Z",
+   "msg": "initial commit 20261120 resazurin nb",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/7b93416917409ba7b4517c48a26721fb55d18817"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Ariana",
+   "at": "2026-12-04T00:46:32Z",
+   "msg": "added Huffmyer presentation",
+   "url": "https://github.com/RobertsLab/lab-website/commit/951d5b47f2679b5c1dd8a96479f255b65eaf6f08"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-12-02T01:53:51Z",
+   "msg": "added wbs logger files",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/5349d3aad2aceeac872abd26048786730ecaa601"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "who": "Steven",
+   "at": "2026-12-01T21:56:03Z",
+   "msg": "Initial scaffold of Virginica Genomics (Crassostrea virginica)",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics/commit/cb7771727d08c36b83f17d3c444c41dd08c97607"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-11-30T20:50:06Z",
+   "msg": "added data",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/b86a83c1bf4aef54307bb1232f38e3d62050ca3c"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-11-30T20:49:38Z",
+   "msg": "added final sequim data",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/981fcd2db895c1db7a0e6db4d77a9fbd843e0e56"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-11-30T02:25:17Z",
+   "msg": "added images and data",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/d85f3addae015bfc8643628af23fb9b3bfa1cc28"
+  },
+  {
+   "repo": "project-white-whale",
+   "who": "Steven",
+   "at": "2026-11-29T22:04:33Z",
+   "msg": "FALLET2022_MICROBIAL_TRANSGEN_WGBS: summarized (record-run intergalactic_chandrasekhar)",
+   "url": "https://github.com/RobertsLab/project-white-whale/commit/09a4b5906d496e5ccea591a470ed43eb7d810397"
+  }
+ ]
+}

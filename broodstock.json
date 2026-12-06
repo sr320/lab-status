@@ -1,0 +1,196 @@
+{
+ "updated_at": "2026-12-06T00:03:46+00:00",
+ "org": "oyster-broodstock",
+ "days": 7,
+ "total": 57,
+ "people": [
+  "Ariana",
+  "Sam",
+  "Steven",
+  "T"
+ ],
+ "open_issues": 6,
+ "open_prs": 1,
+ "repos": [
+  {
+   "repo": "field-conditions",
+   "url": "https://github.com/oyster-broodstock/field-conditions",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/field-conditions/",
+   "pushed_at": "2026-12-05T23:55:26Z",
+   "commits": 2,
+   "people": [
+    "Steven"
+   ],
+   "open_issues": 1,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-05T23:54:17Z",
+    "msg": "Add satellite SST and an in-bay baseline for Netarts Bay",
+    "url": "https://github.com/oyster-broodstock/field-conditions/commit/8271b83c033b54c0b42f55553b44f4ef3c16fd74"
+   }
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-05T23:11:00Z",
+   "commits": 32,
+   "people": [
+    "Ariana",
+    "Steven",
+    "T"
+   ],
+   "open_issues": 2,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-05T23:02:36Z",
+    "msg": "Raw files can be corrected in place: git keeps the history, no _v2 copies",
+    "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/b004acf68a1c0fe89623ffc56943e3ec90c93c34"
+   }
+  },
+  {
+   "repo": "breeding-priming",
+   "url": "https://github.com/oyster-broodstock/breeding-priming",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-05T23:06:07Z",
+   "commits": 2,
+   "people": [
+    "Ariana"
+   ],
+   "open_issues": 0,
+   "open_prs": 1,
+   "last": {
+    "at": "2026-12-05T22:53:54Z",
+    "msg": "added simplified documentation",
+    "url": "https://github.com/oyster-broodstock/breeding-priming/commit/23556533184bbdaf5637b8a8593e299db60429f9"
+   }
+  },
+  {
+   "repo": "research-development",
+   "url": "https://github.com/oyster-broodstock/research-development",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-04T22:09:49Z",
+   "commits": 21,
+   "people": [
+    "Sam"
+   ],
+   "open_issues": 3,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-04T22:09:43Z",
+    "msg": "knit resazurin Rmds to MD",
+    "url": "https://github.com/oyster-broodstock/research-development/commit/3f05f2281b34a1ce775116166bbdffc5d059a130"
+   }
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io",
+   "description": "Public facing project website",
+   "pages": "https://oyster-broodstock.github.io/",
+   "pushed_at": "2026-11-20T15:21:02Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-20T15:20:47Z",
+    "msg": "added VIMS kickoff post",
+    "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/e2b7718d61cdd92d618926a1efa56aacf5ce7200"
+   }
+  },
+  {
+   "repo": "workforce-extension",
+   "url": "https://github.com/oyster-broodstock/workforce-extension",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-11-11T22:49:44Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-11T22:46:16Z",
+    "msg": "Add data/ directory with per-node raw/processed structure and mock data",
+    "url": "https://github.com/oyster-broodstock/workforce-extension/commit/19a5fa46cd89795b43048b84b3c5ca3223c7bd51"
+   }
+  },
+  {
+   "repo": "explorer",
+   "url": "https://github.com/oyster-broodstock/explorer",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/explorer/",
+   "pushed_at": "2026-11-10T16:43:24Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-10T16:43:23Z",
+    "msg": "Add files via upload",
+    "url": "https://github.com/oyster-broodstock/explorer/commit/756fb196a50201a928cd3dcffd0d2cd39edf280b"
+   }
+  }
+ ],
+ "recent": [
+  {
+   "repo": "field-conditions",
+   "who": "Steven",
+   "at": "2026-12-05T23:54:17Z",
+   "msg": "Add satellite SST and an in-bay baseline for Netarts Bay",
+   "url": "https://github.com/oyster-broodstock/field-conditions/commit/8271b83c033b54c0b42f55553b44f4ef3c16fd74"
+  },
+  {
+   "repo": "field-conditions",
+   "who": "Steven",
+   "at": "2026-12-05T23:35:52Z",
+   "msg": "Add NANOOS NVS provider and wire Willapa Bay PSI moorings",
+   "url": "https://github.com/oyster-broodstock/field-conditions/commit/af2cb3f7f5bec796f0ef13d67cabe62df7f524ec"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "T",
+   "at": "2026-12-05T23:02:36Z",
+   "msg": "Raw files can be corrected in place: git keeps the history, no _v2 copies",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/b004acf68a1c0fe89623ffc56943e3ec90c93c34"
+  },
+  {
+   "repo": "breeding-priming",
+   "who": "Ariana",
+   "at": "2026-12-05T22:53:54Z",
+   "msg": "added simplified documentation",
+   "url": "https://github.com/oyster-broodstock/breeding-priming/commit/23556533184bbdaf5637b8a8593e299db60429f9"
+  },
+  {
+   "repo": "breeding-priming",
+   "who": "Ariana",
+   "at": "2026-12-05T01:39:39Z",
+   "msg": "added initial repo design",
+   "url": "https://github.com/oyster-broodstock/breeding-priming/commit/f142c7e23c26a7c07732f25b3c56d5e32d2a8ba5"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-04T22:09:43Z",
+   "msg": "knit resazurin Rmds to MD",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/3f05f2281b34a1ce775116166bbdffc5d059a130"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-04T22:08:57Z",
+   "msg": "add/update READMEs for all research-development directories",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/b98fe58522f17b85e0c94927ca0451b7189e029a"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-04T22:00:21Z",
+   "msg": "initial commit 02.00-resazurin life stage comp analysis Rmd",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/9a71e2f249535c38b6feb7e24f87c49084f1306b"
+  }
+ ]
+}
