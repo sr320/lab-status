@@ -1,0 +1,196 @@
+{
+ "updated_at": "2026-12-12T19:18:40+00:00",
+ "org": "oyster-broodstock",
+ "days": 7,
+ "total": 22,
+ "people": [
+  "Ariana",
+  "Sam",
+  "Steven",
+  "T"
+ ],
+ "open_issues": 6,
+ "open_prs": 0,
+ "repos": [
+  {
+   "repo": "research-development",
+   "url": "https://github.com/oyster-broodstock/research-development",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-12T04:47:19Z",
+   "commits": 10,
+   "people": [
+    "Sam"
+   ],
+   "open_issues": 3,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-12T04:47:13Z",
+    "msg": "add layout.csvs to 20261208 resazurin expts.",
+    "url": "https://github.com/oyster-broodstock/research-development/commit/f6a4522ad8ed16637a09f9a094239ce983b3ed67"
+   }
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io",
+   "description": "Public facing project website",
+   "pages": "https://oyster-broodstock.github.io/",
+   "pushed_at": "2026-12-10T17:11:51Z",
+   "commits": 3,
+   "people": [
+    "Steven"
+   ],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-10T17:11:46Z",
+    "msg": "added image",
+    "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/48f51811a7c3be29de426cb3849e08cb7e865449"
+   }
+  },
+  {
+   "repo": "breeding-priming",
+   "url": "https://github.com/oyster-broodstock/breeding-priming",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-08T04:26:48Z",
+   "commits": 5,
+   "people": [
+    "Ariana"
+   ],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-07T17:43:25Z",
+    "msg": "added protocols folder",
+    "url": "https://github.com/oyster-broodstock/breeding-priming/commit/0a0904f120509534241c43370b6fb28dc434920e"
+   }
+  },
+  {
+   "repo": "field-conditions",
+   "url": "https://github.com/oyster-broodstock/field-conditions",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/field-conditions/",
+   "pushed_at": "2026-12-11T23:47:51Z",
+   "commits": 3,
+   "people": [
+    "Steven"
+   ],
+   "open_issues": 1,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-06T00:09:56Z",
+    "msg": "Credit the Whiskey Creek dataset on the site, baselines and About pages",
+    "url": "https://github.com/oyster-broodstock/field-conditions/commit/5f39b287f64c6722a04103162536fafb2f92c5e7"
+   }
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-08T19:28:18Z",
+   "commits": 1,
+   "people": [
+    "T"
+   ],
+   "open_issues": 2,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-05T23:02:36Z",
+    "msg": "Raw files can be corrected in place: git keeps the history, no _v2 copies",
+    "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/b004acf68a1c0fe89623ffc56943e3ec90c93c34"
+   }
+  },
+  {
+   "repo": "workforce-extension",
+   "url": "https://github.com/oyster-broodstock/workforce-extension",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-11-11T22:49:44Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-11T22:46:16Z",
+    "msg": "Add data/ directory with per-node raw/processed structure and mock data",
+    "url": "https://github.com/oyster-broodstock/workforce-extension/commit/19a5fa46cd89795b43048b84b3c5ca3223c7bd51"
+   }
+  },
+  {
+   "repo": "explorer",
+   "url": "https://github.com/oyster-broodstock/explorer",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/explorer/",
+   "pushed_at": "2026-11-10T16:43:24Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-10T16:43:23Z",
+    "msg": "Add files via upload",
+    "url": "https://github.com/oyster-broodstock/explorer/commit/756fb196a50201a928cd3dcffd0d2cd39edf280b"
+   }
+  }
+ ],
+ "recent": [
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-12T04:47:13Z",
+   "msg": "add layout.csvs to 20261208 resazurin expts.",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/f6a4522ad8ed16637a09f9a094239ce983b3ed67"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-11T22:10:00Z",
+   "msg": "add 20261208 resazurin imageJ data",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/56013b85bb661894c870c517f001c76eae12b0fd"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-11T00:28:14Z",
+   "msg": "add 48hr data from 20261208 res. expts.",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/88bc13ad351044e825b0326852faaf139fb81c57"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-10T20:41:32Z",
+   "msg": "add 20261208 ~48hr resazurin data",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/1d309ea6ab0069c40eeb59ccc3d25722915faa25"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-10T20:38:55Z",
+   "msg": "add ~48hr data for 20261208 resazurin",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/08e431e37a9294e28a14d2699750945c22a4b956"
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "who": "Steven",
+   "at": "2026-12-10T17:11:46Z",
+   "msg": "added image",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/48f51811a7c3be29de426cb3849e08cb7e865449"
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "who": "Steven",
+   "at": "2026-12-10T16:55:22Z",
+   "msg": "typo",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/bdd1c68da1f3f0d08f8346dc59d8df4a6c979e53"
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "who": "Steven",
+   "at": "2026-12-10T16:53:41Z",
+   "msg": "priming testing",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/282dc0f0e08d0391ff8081591d2541a96865e922"
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "updated_at": "2026-12-12T19:18:37+00:00",
+ "org": "RobertsLab",
+ "days": 7,
+ "total": 16,
+ "people": [
+  "Ariana",
+  "Claude (cloud)",
+  "Steven"
+ ],
+ "repos": [
+  {
+   "repo": "resources",
+   "url": "https://github.com/RobertsLab/resources",
+   "commits": 11,
+   "people": [
+    "Claude (cloud)",
+    "Steven"
+   ],
+   "last_at": "2026-12-12T15:09:59Z"
+  },
+  {
+   "repo": "vims-resazurin",
+   "url": "https://github.com/RobertsLab/vims-resazurin",
+   "commits": 4,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-09T01:19:11Z"
+  },
+  {
+   "repo": "manchester-hardening",
+   "url": "https://github.com/RobertsLab/manchester-hardening",
+   "commits": 1,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-08T05:57:37Z"
+  }
+ ],
+ "recent": [
+  {
+   "repo": "resources",
+   "who": "Steven",
+   "at": "2026-12-12T15:09:59Z",
+   "msg": "Delete UWFT System budgets section from documentation",
+   "url": "https://github.com/RobertsLab/resources/commit/c0b3c470e18db88098a34cf084803ab258be3ac5"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T03:03:58Z",
+   "msg": "Add yearly handbook review: page owners, review dates, auto-opened issue",
+   "url": "https://github.com/RobertsLab/resources/commit/f795c5bf211806230a811c3542a4379f5c2486e1"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T02:59:34Z",
+   "msg": "Onboarding: Allie Correll-Buss is SAFS HR contact",
+   "url": "https://github.com/RobertsLab/resources/commit/17392f3c8b0c3e59a898cfd3d12a2196d4884833"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T02:57:58Z",
+   "msg": "Code of Conduct: PI title, add SAFS Director contact; remove departed HR contact",
+   "url": "https://github.com/RobertsLab/resources/commit/abc8cb8912ed15a9c22e6f7d3107f55b53d2bf5f"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T02:56:07Z",
+   "msg": "Code of Conduct: Samantha Scherer is the SAFS Graduate Program Adviser",
+   "url": "https://github.com/RobertsLab/resources/commit/f28e693058e5f50957812b9adb30d22a24067668"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T02:53:18Z",
+   "msg": "Notebook directory from lab website list; mark Raven as main computer",
+   "url": "https://github.com/RobertsLab/resources/commit/77a18c73fac559be18a182ead1b690c8d26c4080"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T02:43:44Z",
+   "msg": "Align recommended toolset; expand thin computing pages",
+   "url": "https://github.com/RobertsLab/resources/commit/37e35a1f9419fb8d3a29fd27c900b7eeb5180cec"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-12T02:17:14Z",
+   "msg": "Undergraduates use genefish.wordpress.com for lab notebooks",
+   "url": "https://github.com/RobertsLab/resources/commit/1c9b71f41305a981d67a8c3006212de73c2f5035"
+  },
+  {
+   "repo": "resources",
+   "who": "Claude (cloud)",
+   "at": "2026-12-11T23:34:15Z",
+   "msg": "Handbook cleanup: undergrad contract, offboarding visibility, stale files",
+   "url": "https://github.com/RobertsLab/resources/commit/eea1ae478dce12dcdeb96c38ec0c35f9dd699fd2"
+  },
+  {
+   "repo": "resources",
+   "who": "Steven",
+   "at": "2026-12-11T23:31:43Z",
+   "msg": "Update eFAST email to fin-serviceteam2@uw.edu in Purchasing and Reimbursement",
+   "url": "https://github.com/RobertsLab/resources/commit/7f159734085a3509e31473e7581b4914c15a2ac5"
+  },
+  {
+   "repo": "resources",
+   "who": "Steven",
+   "at": "2026-12-11T23:30:03Z",
+   "msg": "Add SAFS Travel Policy page and PDF",
+   "url": "https://github.com/RobertsLab/resources/commit/60a793d0ecdffc4924872e5a6794626382833248"
+  },
+  {
+   "repo": "vims-resazurin",
+   "who": "Ariana",
+   "at": "2026-12-09T01:19:11Z",
+   "msg": "added corr analysis",
+   "url": "https://github.com/RobertsLab/vims-resazurin/commit/16fbf862e12a2d770e47cc8c1ee17cdd2f9bd51c"
+  }
+ ]
+}
