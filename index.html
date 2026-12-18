@@ -221,7 +221,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
 
     <div>
       <h2>AREC <a href="https://sr320.github.io/AREE-co/" target="_blank" rel="noopener">AREE-co</a></h2>
-      <p class="sub">Aquaculture Resilience Evidence Companion: public Pacific oyster gene-expression experiments reanalysed into a common format, with each study's context and limits.</p>
+      <p class="sub">Aquaculture Resilience Evidence Companion: public gene-expression experiments in oysters and other marine invertebrates (11 species) reanalysed into a common format, with each study's context and limits.</p>
       <section class="panel" id="p-arec">
         <h3>Results to date <span class="age" data-age></span></h3>
         <div data-body><p class="muted">Loading…</p></div>
@@ -284,7 +284,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
 
     <div>
       <h2>Framework Sentinel <a href="https://sr320.github.io/framework-sentinel/" target="_blank" rel="noopener">framework-sentinel</a></h2>
-      <p class="sub">Weekly literature sweep in marine invertebrate environmental epigenetics, scored against the framework's ten unresolved questions.</p>
+      <p class="sub">Periodic literature sweeps in marine invertebrate environmental epigenetics, scored against the framework's ten unresolved questions.</p>
       <section class="panel" id="p-sentinel">
         <h3>Scorecard <span class="age" data-age></span></h3>
         <div data-body><p class="muted">Loading…</p></div>
@@ -505,7 +505,8 @@ var BROODSTOCK_URL = "https://raw.githubusercontent.com/sr320/lab-status/calenda
 // The Broodstock CAP field-conditions site (oyster-broodstock/field-conditions) rebuilds data/summary.json hourly from
 // public stations near each grow-out site and hatchery; it allows cross-origin reads.
 var FIELD_URL = "https://oysterseed.farm/field-conditions/data/summary.json";
-var FIELD_STALE_H = 6, BROODSTOCK_STALE_H = 2;
+var FIELD_OLD_H = 12;  // a water reading this much older than the build gets a †
+var FIELD_STALE_H = 8, BROODSTOCK_STALE_H = 2;  // field summary.json rebuilds every 4 to 7 h
 var CLAUDE_STATUS_URL = "https://status.claude.com/api/v2/summary.json";
 var CALENDAR_URL = "https://calendar.google.com/calendar/embed?src=mrc305%40gmail.com&ctz=America%2FLos_Angeles";
 var SENEYE_URL  = "https://raw.githubusercontent.com/RobertsLab/shore-line/seneye-data/seneye.json";
@@ -513,6 +514,7 @@ var SENEYE_URL  = "https://raw.githubusercontent.com/RobertsLab/shore-line/seney
 // plain http only works when this file is opened locally or over http.
 var SHORE_BASES = ["https://ftr210.online/data/","https://robertslab.github.io/shore-line/data/","http://ftr210.online/data/"];
 var AREE_URL    = "https://sr320.github.io/AREE/dashboard/data.json";
+var AREE_STALE_D = 7;  // AREE rebuilds on every push; a week without one means the pipeline has stalled
 // Project Red Whale (eastern oyster) vendors White Whale's tool (`whale build-dashboard`, every 3 hours), so one renderer reads both.
 var WHALES = [
   {id:"p-whale", sys:"White Whale", url:"https://robertslab.github.io/project-white-whale/data.json"},
@@ -529,11 +531,11 @@ var CPG_URL     = "https://sr320.github.io/project-cpg-me/data/dashboard.json";
 var CPG_REPO_URL = "https://github.com/sr320/project-cpg-me";
 // SAFS Connector: meta and the weekly blog load with the page; works.json (~800 KB) only when someone searches.
 var SAFS_PAGE = "https://sr320.github.io/safs-connector/";
-var SAFS_STALE_D = 14, SAFS_HITS = 8;
+var SAFS_STALE_D = 35, SAFS_HITS = 8;  // refresh.yml rebuilds SAFS monthly, on the 2nd
 // Project Acantha (RobertsLab/acantha) rebuilds these every 20 minutes for Thorndyke Bay.
 var ACANTHA_PAGE = "https://robertslab.github.io/acantha/";
 var ACANTHA_DATA = ACANTHA_PAGE + "data/";
-var ACANTHA_STALE_H = 2;
+var ACANTHA_STALE_H = 6;  // update.yml asks for every 20 min, but runs land every 4 to 5 h
 // The Sentinel page embeds its summary as `const MODEL = {...};` (built by scripts/build_dashboard.py in sr320/framework-sentinel).
 var SENTINEL_URL = "https://sr320.github.io/framework-sentinel/";
 var SENTINEL_STALE_D = 14, SENTINEL_QUIET_D = 60;
@@ -585,6 +587,7 @@ var SENSOR_LABELS = {TempC1: "Probe temperature", TempC2: "Probe 2", TempC3: "Pr
 var REFRESH_MS = 5 * 60 * 1000;
 
 /* thresholds */
+var CAM_STALE_H = 12;  // SHORE's build logs the tankcam frame every 4 to 7 h
 var HOST_STALE_H = 1.5, DAILY_STALE_H = 30, SENEYE_STALE_H = 1, WQ_STALE_D = 10;
 var PART_WARN = 75, PART_BAD = 90;
 var DISK_WARN = 80, DISK_BAD = 95;  // % of quota on klone home and gscratch
@@ -709,20 +712,23 @@ function renderSeneye(r, tanks){
 }
 
 function renderCam(r){
-  var src = "https://gannet.fish.washington.edu/v1_web/webcam/latest.jpg?t=" + Date.now();
-  var cap = null;
-  if (r.ok && r.v.latest){ src = r.v.latest.url || src; cap = r.v.latest.captured_at; }
-  setAge("p-cam", cap, 1);
+  // Always load gannet's current latest.jpg. SHORE's captured_at is when its site build last logged a frame (every
+  // 4 to 7 h), not the age of the image, which the camera keeps replacing; gannet sends no CORS headers, so the
+  // image's own Last-Modified can't be read here. Only warn when SHORE hasn't logged a frame for longer than a build gap.
+  var base = (r.ok && r.v.source) || "https://gannet.fish.washington.edu/v1_web/webcam/latest.jpg";
+  var src = base + (base.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
+  var cap = r.ok && r.v.latest ? r.v.latest.captured_at : null;
+  setAge("p-cam", cap, CAM_STALE_H);
   var img = el("img", {src: src, alt: "Latest tankcam frame", loading: "lazy"});
   img.addEventListener("error", function(){ img.replaceWith(el("p", {cls:"err", text:"Image did not load from gannet."})); issue("Tankcam", "warn", "Latest frame did not load"); paintSummary(); });
   var info = el("div", {}, [
-    el("p", {style:"margin:0 0 6px", text: cap ? "Frame captured " + ago(cap) + "." : (r.ok ? "Capture time not reported." : "Frame time unavailable; showing gannet's latest image.")}),
+    el("p", {style:"margin:0 0 6px", text: "Gannet's latest frame." + (cap ? " SHORE last logged one " + ago(cap) + "." : "")}),
     el("a", {href: "http://ftr210.online#tankcam", target:"_blank", rel:"noopener", text: "Open on SHORE"})
   ]);
   body("p-cam", [el("div", {cls:"cam"}, [img, info])]);
   var h = hoursSince(cap);
-  if (cap && h > 1) issue("Tankcam", h > 6 ? "bad" : "warn", "Latest frame is " + ago(cap));
-  else mark("Tankcam", r.ok ? "ok" : "unk", cap ? ago(cap) : "time unknown");
+  if (cap && h > CAM_STALE_H) issue("Tankcam", "warn", "SHORE hasn't logged a tankcam frame in " + ago(cap).replace(" ago", ""));
+  else mark("Tankcam", r.ok ? "ok" : "unk", cap ? "SHORE logged a frame " + ago(cap) : "time unknown");
 }
 
 var WQ_KEYS = [["salinity_ppt","Sal","ppt"],["ph","pH",""],["alkalinity","Alk",""],["ammonia","NH₃",""],["nitrite","NO₂",""],["nitrate","NO₃",""]];
@@ -951,10 +957,12 @@ function diskTable(d){
     }
     var pct = k.total_gb ? k.used_gb / k.total_gb * 100 : 0;
     var fpct = k.files_total ? k.files / k.files_total * 100 : 0;
-    var lv = level(Math.max(pct, fpct), DISK_WARN, DISK_BAD);
-    if (lv !== "ok") issue("klone", lv, name + " is " + Math.round(Math.max(pct, fpct)) + "% full" + (fpct > pct ? " (file count)" : ""));
+    // statvfs on home and on scrubbed reports the whole shared filesystem, not the lab's quota: show it, never alarm on it.
+    var shared = /\/scrubbed\//.test(k.path) ? "all of Hyak's scrubbed space" : /\/home\//.test(k.path) && k.total_gb > 1024 ? "the whole home filesystem, not the quota" : null;
+    var lv = shared ? "unk" : level(Math.max(pct, fpct), DISK_WARN, DISK_BAD);
+    if (lv !== "ok" && lv !== "unk") issue("klone", lv, name + " is " + Math.round(Math.max(pct, fpct)) + "% full" + (fpct > pct ? " (file count)" : ""));
     return el("tr", {}, [
-      el("td", {text: name}),
+      el("td", {}, [name, shared ? el("div", {cls:"muted", style:"font-size:12px", text: shared}) : null]),
       el("td", {cls:"r num", style:"white-space:nowrap", text: gb(k.used_gb) + " / " + gb(k.total_gb)}),
       el("td", {cls:"r num muted", text: k.files_total ? Number(k.files).toLocaleString() + " / " + Number(k.files_total).toLocaleString() + " files" : ""}),
       el("td", {style:"width:24%"}, [bar(pct, lv)])
@@ -1068,7 +1076,7 @@ function renderTTN(r, s){
     ]),
     el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text:
       [d.frequencyPlan && d.frequencyPlan.region ? d.frequencyPlan.region.replace(/_/g, " ") : null, d.clusterID,
-       "Packet rates are rough, sampled every 4 to 12 minutes"].filter(Boolean).join(" · ")})
+       stale ? "Packet rates as last reported, " + ago(d.updatedAt) : "Packet rates are rough, sampled every 4 to 12 minutes"].filter(Boolean).join(" · ")})
   ];
   var c = s && s.ok ? s.v : null;
   if (c){
@@ -1098,6 +1106,8 @@ function renderTTN(r, s){
     nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: extra.join(" · ")}));
   } else if (s && !/HTTP 404/.test(s.e.message)){
     nodes.push(el("p", {cls:"err", style:"margin:8px 0 0", text: "Console stats not reachable (" + s.e.message + ")."}));
+  } else if (s){
+    nodes.push(el("p", {cls:"err", style:"margin:8px 0 0", text: "Console stats unavailable: the collector isn't writing ttn-gateway.json, most often because TTN has rejected an expired TTN_API_KEY."}));
   }
   body("p-ttn", nodes);
   var quiet = c && c.connected && c.last_uplink_at ? hoursSince(c.last_uplink_at) : null;
@@ -1115,8 +1125,8 @@ function sensorUnit(k){ return /temp/i.test(k) ? "°C" : /bat/i.test(k) || /V$/.
 function renderSensor(r){
   if (!r.ok){
     var none = /HTTP 404/.test(r.e.message);
-    fail("p-sensor", none ? "No readings yet. They need the TTN_APP_API_KEY secret and the Storage Integration turned on for my-tracker-320." : "Sensor data not reachable (" + r.e.message + ").");
-    mark("Sensor", "unk", none ? "not set up yet" : "data not reachable");
+    fail("p-sensor", none ? "No readings file. The collector Action writes ttn-sensor.json on every run, so it is failing; most often TTN has rejected an expired TTN_APP_API_KEY. Check the Action log." : "Sensor data not reachable (" + r.e.message + ").");
+    if (none) issue("Sensor", "warn", "TTN sensor collector is failing (no ttn-sensor.json)"); else mark("Sensor", "unk", "data not reachable");
     return;
   }
   var d = r.v, rows = d.readings || [], last = rows[rows.length - 1];
@@ -1163,7 +1173,7 @@ function renderAREE(r){
   var d = r.v, k = d.kpis;
   if (!k){ fail("p-aree", "AREE data.json loaded but its layout wasn't recognised."); mark("AREE", "unk", "data layout changed"); return; }
   var n = function(x){ return x == null ? "—" : x.toLocaleString("en-US"); };
-  setAge("p-aree", d.generated_at, null);
+  setAge("p-aree", d.generated_at, AREE_STALE_D * 24);
 
   var nodes = [el("div", {cls:"readings"}, [
     reading("Studies", n(k.n_studies_real)),
@@ -1171,6 +1181,11 @@ function renderAREE(r){
     reading("High-priority candidates", n(k.n_candidates_real_high_priority)),
     reading("Stressor classes", n(k.n_real_stressor_classes))
   ])];
+  var st = Array.isArray(d.studies) ? d.studies.filter(function(x){ return !x.simulated; }) : [];
+  if (st.length){
+    var withEv = st.filter(function(x){ return x.n_evidence_records > 0; }).length, qcFail = st.filter(function(x){ return x.qc_status === "failed"; }).length;
+    nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: withEv + " of " + st.length + " studies have evidence" + (qcFail ? "; " + qcFail + " failed QC" : "") + "."}));
+  }
   var tot = k.n_comparisons_real, done = k.n_comparisons_real_harmonized;
   if (tot){
     nodes.push(el("h4", {cls:"mini", text: done + " of " + tot + " contrasts harmonized"}));
@@ -1181,6 +1196,8 @@ function renderAREE(r){
     " (" + d.commit.date + "): " + d.commit.subject
   ]));
   body("p-aree", nodes);
+  var ah = hoursSince(d.generated_at);
+  if (ah != null && ah > AREE_STALE_D * 24) issue("AREE", "warn", "AREE dashboard data built " + ago(d.generated_at));
   mark("AREE", "ok", tot ? done + "/" + tot + " harmonized" : "site up");
 }
 
@@ -1294,15 +1311,26 @@ function renderArec(r){
     nodes.push(el("h4", {cls:"mini", text: done + " of " + tot + " contrasts harmonized · " + n(st["BioProjects reanalysed"]) + " of " + n(st["Real public BioProjects"]) + " BioProjects reanalysed"}));
     nodes.push(bar(done / tot * 100, "ok"));
   }
+  // Every row that isn't harmonized: reanalysed and waiting, blocked (with the reason), or only registered.
+  var uniq = function(xs){ return xs.map(function(x){ return x.project; }).filter(function(v, i, a){ return a.indexOf(v) === i; }); };
   var pending = d.rows.filter(function(x){ return /not harmonized/.test(x.status); });
+  var blocked = d.rows.filter(function(x){ return /blocked/.test(x.status); });
+  var waiting = d.rows.filter(function(x){ return !/harmonized|blocked/.test(x.status); });
   var flagged = d.rows.filter(function(x){ return /exploratory/.test(x.status); });
-  if (pending.length) nodes.push(el("p", {style:"margin:6px 0 0;font-size:13px"}, [pill("warn", pending.length + (pending.length === 1 ? " contrast" : " contrasts") + " not yet harmonized"), el("span", {cls:"muted", text:" " + pending.map(function(x){ return x.project; }).filter(function(v, i, a){ return a.indexOf(v) === i; }).join(", ")})]));
+  var left = tot && done != null ? tot - done : pending.length + blocked.length + waiting.length;
+  if (left > 0) nodes.push(el("h4", {cls:"mini", text: left + (left === 1 ? " contrast" : " contrasts") + " not yet harmonized"}));
+  var lines = [];
+  if (pending.length){ var pp = uniq(pending); lines.push(el("li", {style:"font-size:13px"}, [pill("warn", pending.length + " reanalysed"), " waiting to be harmonized (" + pp.length + " BioProject" + (pp.length === 1 ? "" : "s") + "): ", el("span", {cls:"muted", text: pp.join(", ")})])); }
+  blocked.forEach(function(x){ lines.push(el("li", {style:"font-size:13px"}, [pill("bad", "blocked"), " " + x.project + ": ", el("span", {cls:"muted", text: x.status.replace(/^registered\s*blocked\s*/, "")})])); });
+  if (waiting.length) lines.push(el("li", {style:"font-size:13px"}, [pill("unk", waiting.length + " registered"), " not yet reanalysed: ", el("span", {cls:"muted", text: uniq(waiting).join(", ")})]));
+  if (lines.length) nodes.push(el("ul", {cls:"plain"}, lines));
   if (flagged.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: flagged.length + " exploratory: " + flagged.map(function(x){ return x.project; }).join(", ") + "."}));
   if (d.commit) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px"}, [
     "Built from commit ", el("a", {href: d.commit.url, target:"_blank", rel:"noopener", text: d.commit.short}), d.built ? " (" + ago(d.built) + ")." : "."
   ]));
   body("p-arec", nodes);
-  mark("AREC", "ok", tot ? done + "/" + tot + " harmonized" : "site up");
+  if (blocked.length) issue("AREC", "warn", blocked.length + " AREC contrast" + (blocked.length === 1 ? " is" : "s are") + " blocked");
+  else mark("AREC", "ok", tot ? done + "/" + tot + " harmonized" : "site up");
 }
 
 /* ---------- GitHub ---------- */
@@ -1398,10 +1426,14 @@ function renderWhale(w, r){
   var d = r.v, t = d.totals || {}, bs = t.by_stage || {}, stages = d.stages || [];
   setAge(w.id, d.generated_at, WHALE_STALE_H);
   var summarized = (bs.summarized || 0) + (bs.merged || 0);
+  // Excluded studies stay in totals.backlog but will never be summarized, so leave them out of the denominator.
+  var excluded = (d.studies || []).filter(function(s){ return s.state === "excluded"; }).length;
+  var todo = (t.backlog || 0) - excluded;
+  var bgb = t.backlog_gb >= 1000 ? fmt(t.backlog_gb / 1000, 1) + " TB" : fmt(t.backlog_gb, 0) + " GB";
   var nodes = [el("div", {cls:"readings"}, [
-    reading("Studies in the backlog", String(t.backlog), fmt(t.backlog_gb / 1000, 1) + " TB"),
+    reading("Studies", String(todo), "in the backlog, " + bgb + (excluded ? "; " + excluded + " excluded" : "")),
     reading("In progress", String(t.in_progress)),
-    reading("Summarized", String(summarized), "of " + t.backlog),
+    reading("Summarized", String(summarized), "of " + todo),
     reading("Merged", String(bs.merged || 0)),
     reading("FASTQ on gannet", fmt(t.mirrored_gb, 0), "GB")
   ])];
@@ -1438,6 +1470,17 @@ function renderWhale(w, r){
   mark(w.sys, "ok", t.in_progress + " in progress, " + summarized + " summarized");
 }
 
+/* Open pull requests on repos that github.json watches (scripts/github_activity.py WATCH), keyed by "owner/repo". */
+function openPRs(g, repo, re){
+  var w = g && g.ok && g.v && g.v.watch && g.v.watch[repo];
+  if (!Array.isArray(w)) return null;
+  return w.filter(function(p){ return !re || re.test(p.branch || ""); });
+}
+function prLine(prs, what){
+  return el("p", {style:"margin:6px 0 0;font-size:13px"}, [pill("warn", prs.length + " " + what + " waiting"),
+    " ", el("span", {cls:"muted"}, prs.map(function(p, i){ return [i ? ", " : "", el("a", {href: p.url, target:"_blank", rel:"noopener", text: "#" + p.number}), " " + (p.branch || "") + " (" + ago(p.created_at) + ")"]; }).reduce(function(a, b){ return a.concat(b); }, []))]);
+}
+
 /* ---------- Conditioning Atlas ---------- */
 function getAtlas(){
   var u = ATLAS_PAGE_URL + "?t=" + Date.now();
@@ -1459,7 +1502,7 @@ function getAtlas(){
     });
   });
 }
-function renderAtlas(r, c){
+function renderAtlas(r, c, g){
   if (!r.ok){ fail("p-atlas", "Conditioning Atlas page not reachable (" + r.e.message + ")."); mark("Atlas", "unk", "site not reachable"); return; }
   var d = r.v, rows = d.rows || [];
   var commit = c && c.ok && c.v && c.v[0] ? c.v[0] : null;
@@ -1496,8 +1539,12 @@ function renderAtlas(r, c){
       " (" + ago(cm.committer.date) + "): " + subject
     ]));
   }
+  // Weekly sweeps arrive as sweep/* pull requests that need a human to review and merge before the atlas updates.
+  var sweeps = openPRs(g, "sr320/conditioning-atlas", /^sweep\//);
+  if (sweeps && sweeps.length) nodes.push(prLine(sweeps, sweeps.length === 1 ? "sweep" : "sweeps"));
   body("p-atlas", nodes);
-  mark("Atlas", "ok", experiments != null ? n(experiments) + " experiments, updated " + ago(updated) : "site up");
+  if (sweeps && sweeps.length >= 2) issue("Atlas", "warn", sweeps.length + " Conditioning Atlas sweeps waiting for review");
+  else mark("Atlas", "ok", experiments != null ? n(experiments) + " experiments, updated " + ago(updated) : "site up");
 }
 
 /* ---------- CpG O/E Atlas ---------- */
@@ -1614,7 +1661,7 @@ function safsSearchBox(){
   safsBox = el("div", {style:"margin-top:10px"}, [input, out]);
   return safsBox;
 }
-function renderSafs(r){
+function renderSafs(r, g){
   if (!r.ok){ fail("p-safs", "SAFS Connector not reachable (" + r.e.message + ")."); mark("SAFS", "unk", "site not reachable"); return; }
   var m = r.v.meta, posts = (r.v.blog && r.v.blog.posts) || [];
   (m.faculty || []).forEach(function(f){ safsFac[f.slug] = f.name; });
@@ -1636,15 +1683,19 @@ function renderSafs(r){
     })));
   }
   nodes.push(el("p", {style:"margin:8px 0 0;font-size:13px"}, [el("a", {href: SAFS_PAGE + "#search", target:"_blank", rel:"noopener", text:"Full search, network and maps"}), el("span", {cls:"muted", text:" · data from OpenAlex"})]));
+  // The monthly refresh opens a data-refresh pull request; the site only updates once it's merged.
+  var refresh = openPRs(g, "sr320/safs-connector", /^data-refresh/);
+  if (refresh && refresh.length) nodes.push(prLine(refresh, "data refresh"));
   body("p-safs", nodes);
   var h = hoursSince(builtIso);
-  if (h != null && h > SAFS_STALE_D * 24) issue("SAFS", "warn", "SAFS Connector data built " + ago(builtIso));
+  if (refresh && refresh.length) issue("SAFS", "warn", "SAFS Connector data refresh is waiting to be merged");
+  else if (h != null && h > SAFS_STALE_D * 24) issue("SAFS", "warn", "SAFS Connector data built " + ago(builtIso));
   else mark("SAFS", "ok", Number(m.n_works).toLocaleString("en-US") + " papers, " + (m.faculty || []).length + " faculty");
 }
 
 /* ---------- Thorndyke Bay (Project Acantha) ---------- */
 function getAcantha(){
-  var names = ["meta", "briefing", "tides", "alerts", "shellfish", "water"];
+  var names = ["meta", "briefing", "tides", "alerts", "shellfish", "water", "liveocean"];
   return Promise.all(names.map(function(n){ return n === "meta" ? getJSON(ACANTHA_DATA + n + ".json") : getJSON(ACANTHA_DATA + n + ".json").catch(function(){ return null; }); }))
     .then(function(v){ var o = {}; names.forEach(function(n, i){ o[n] = v[i]; }); return o; });
 }
@@ -1655,21 +1706,26 @@ function renderAcantha(r){
   var dayTime = function(t){ return new Date(t).toLocaleString([], {timeZone: LAB_TZ, weekday:"short", hour:"numeric", minute:"2-digit"}); };
   var nodes = [];
   var b = d.briefing;
-  if (b && b.configured && b.headline) nodes.push(el("p", {style:"margin:6px 0 2px;font-weight:700"}, [b.headline, el("span", {cls:"muted", style:"font-weight:400;font-size:12px", text:" · Claude's briefing, " + ago(b.generated_at)})]));
+  // The briefing is written when the site builds; once the build is stale, so is its headline (e.g. an expired warning).
+  var bh = b && hoursSince(b.generated_at);
+  if (b && b.configured && b.headline && (bh == null || bh <= ACANTHA_STALE_H)) nodes.push(el("p", {style:"margin:6px 0 2px;font-weight:700"}, [b.headline, el("span", {cls:"muted", style:"font-weight:400;font-size:12px", text:" · Claude's briefing, " + ago(b.generated_at)})]));
   var readings = [];
   var hilo = (d.tides && d.tides.hilo) || [];
   var nextLow = hilo.filter(function(x){ return x.type === "L" && Date.parse(x.t) > now; })[0];
   if (nextLow) readings.push(reading("Next low, " + dayTime(nextLow.t), fmt(nextLow.v, 1), "ft"));
+  // Prefer LiveOcean's model cell at the bay mouth (0.2 km) over the nearest NOAA gauge (Port Townsend, 34 km away).
+  var lo = d.liveocean && (d.liveocean.cells || [])[0], loNow = lo && (lo.series || []).filter(function(x){ return Date.parse(x.t) <= now && x.temp_c != null; }).pop();
   var ws = d.water && d.water.stations && d.water.stations.filter(function(s){ return s.latest && s.latest.water_temp_c != null; })[0];
-  if (ws) readings.push(reading("Water, " + ws.name.replace(/\s*\(.*\)/, ""), fmt(ws.latest.water_temp_c, 1), "°C"));
+  if (loNow) readings.push(reading("Water, " + (lo.name || "bay mouth") + " (model)", fmt(loNow.temp_c, 1), "°C"));
+  else if (ws) readings.push(reading("Water, " + ws.name.replace(/\s*\(.*\)/, "") + (ws.distance_km != null ? " (" + fmt(ws.distance_km, 0) + " km away)" : ""), fmt(ws.latest.water_temp_c, 1), "°C"));
   if (readings.length) nodes.push(el("div", {cls:"readings"}, readings));
   var sf = d.shellfish, z = sf && sf.site_zone, ga = sf && sf.site_growing_area;
   if (z || ga) nodes.push(el("p", {style:"margin:6px 0 0;font-size:13px"}, [
     z ? pill(z.closed ? "bad" : "ok", z.closed ? "Biotoxin closure" : "Biotoxin zone open") : null,
     z && z.closed ? " " + z.status.replace(/^Closed:\s*/, "").replace(/,/g, ", ") : null,
-    ga ? el("span", {cls:"muted", text:(z ? " · " : "") + ga.name + ": " + ga.classification}) : null
+    ga ? el("span", {cls:"muted", text:(z ? " · " : "") + "growing area " + ga.name + ": " + ga.classification}) : null
   ]));
-  var alerts = (d.alerts && d.alerts.alerts) || [];
+  var alerts = ((d.alerts && d.alerts.alerts) || []).filter(function(a){ var e = a.ends || a.expires; return !e || Date.parse(e) > now; });
   if (alerts.length) nodes.push(el("ul", {cls:"plain"}, alerts.map(function(a){
     var sev = a.severity === "Severe" || a.severity === "Extreme";
     return el("li", {title: a.headline || ""}, [pill(sev ? "bad" : "warn", a.event), a.ends || a.expires ? el("span", {cls:"muted", text:" until " + dayTime(a.ends || a.expires)}) : null]);
@@ -1702,10 +1758,13 @@ function renderSentinel(r){
   var days = function(d){ return d ? Math.floor((Date.now() - Date.parse(d + "T12:00:00")) / 864e5) : null; };
   var nodes = [el("div", {cls:"readings"}, [
     reading("Papers scored", String(m.entries_count)),
-    reading("Confirms", String(vc.Confirms || 0)),
+    // verdicts come from every log record (a paper can be re-checked), so they add up to more than the papers
+    reading("Confirms", String(vc.Confirms || 0), "verdicts"),
     reading("Complicates", String(vc.Complicates || 0)),
     reading("Extends", String(vc.Extends || 0))
   ])];
+  var nv = (vc.Confirms || 0) + (vc.Complicates || 0) + (vc.Extends || 0);
+  if (nv > m.entries_count) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: nv + " verdicts across " + m.entries_count + " papers; some papers were re-checked."}));
   if (ls.sweep_date) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text:
     "Last sweep " + ls.sweep_date + ": " + (ls.papers_screened != null ? ls.papers_screened.toLocaleString("en-US") + " screened, " : "") + (ls.papers_scored != null ? ls.papers_scored + " scored" : "") + "."}));
   nodes.push(el("h4", {cls:"mini", text:"Days since a paper touched each question"}));
@@ -1732,18 +1791,28 @@ function renderCopy(c, r){
   if (!t || !Array.isArray(ph) || !Array.isArray(pr)){ fail(c.id, c.name + " data.json loaded but its layout wasn't recognised."); mark(c.sys, "unk", "data layout changed"); return; }
   setAge(c.id, d.generated_at, COPY_STALE_H);
   var n = function(x, dp){ return x == null ? "—" : Number(x).toLocaleString("en-US", {maximumFractionDigits: dp || 0, minimumFractionDigits: dp || 0}); };
-  var pct = t.gb_planned ? 100 * t.mirrored_gb / t.gb_planned : 0;
-  var sp = t.runs_by_species || {};
+  // Share of the planned data on gannet, measured the way the site does: planned GB already mirrored when the
+  // site reports it, otherwise files. Raw mirrored_gb is size on disk, which runs larger than ENA's planned size.
+  var pct = t.gb_planned && t.mirrored_gb_of_planned != null ? 100 * t.mirrored_gb_of_planned / t.gb_planned
+    : t.files_planned ? 100 * (t.mirrored_files || 0) / t.files_planned
+    : t.gb_planned ? 100 * t.mirrored_gb / t.gb_planned : 0;
+  pct = Math.min(pct, 100);
+  var sp = t.runs_by_species || {}, res = d.results || {};
+  var grouped = t.rows && t.rows !== t.projects;
+  var cn = res.with_copy_number != null ? res.with_copy_number : res.with_cn;
   var nodes = [el("div", {cls:"readings"}, [
-    reading("BioProjects", n(t.projects)),
+    grouped ? reading("Datasets", n(pr.length), n(t.projects) + " BioProjects") : reading("BioProjects", n(t.projects)),
     reading("Runs", n(t.runs)),
     reading("On gannet", n(pct, pct < 10 ? 1 : 0), "% of " + n(t.gb_planned / 1000, 1) + " TB"),
+    cn != null ? reading("With copy number", n(cn), t.plants ? "of " + n(t.plants) + " plants" + (res.flagged ? ", " + n(res.flagged) + " flagged" : "") : (res.bioprojects ? "samples in " + n(res.bioprojects) + " BioProjects" : "samples")) : null,
     reading("Phases done", n(t.phases_done), "of " + ph.length)
-  ])];
+  ].filter(Boolean))];
   var spl = Object.keys(sp).map(function(k){ return n(sp[k]) + " " + k; });
   if (spl.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: (spl.length > 1 ? spl.slice(0, -1).join(", ") + " and " + spl[spl.length - 1] : spl[0]) + " whole-genome Illumina runs" + (t.plants ? " from " + n(t.plants) + " plants" : "") + "."}));
-  var of = t.rows && t.rows !== t.projects ? n(t.rows) + " datasets" : n(t.projects) + " projects";
-  nodes.push(el("h4", {cls:"mini", text: n(t.mirrored_gb, 1) + " GB mirrored · " + n(t.projects_complete) + " of " + of + " complete"}));
+  // projects_complete counts BioProjects; when the site groups BioProjects into dataset rows, count complete rows instead.
+  var done = grouped ? n(pr.filter(function(p){ return p.state === "complete"; }).length) + " of " + n(pr.length) + " datasets"
+    : n(t.projects_complete) + " of " + n(t.projects) + " projects";
+  nodes.push(el("h4", {cls:"mini", text: n(t.mirrored_gb, 1) + " GB on disk · " + done + " complete"}));
   nodes.push(bar(pct, "ok"));
   var cur = ph.filter(function(p){ return p.status === "in_progress"; });
   if (cur.length) nodes.push(el("ul", {cls:"plain"}, cur.map(function(p){
@@ -1787,18 +1856,19 @@ function renderNamaCush(r){
   setAge(id, d.generated_at, NAMA_STALE_H);
   var n = function(x, dp){ return x == null ? "—" : Number(x).toLocaleString("en-US", {maximumFractionDigits: dp || 0, minimumFractionDigits: dp || 0}); };
   var mgb = pr.reduce(function(a, p){ return a + (p.mirrored_gb || 0); }, 0);
-  var pct = t.sra_gb ? 100 * mgb / t.sra_gb : 0;
+  // By runs, as the site shows it: on-disk GB and SRA GB are different units and don't divide cleanly.
+  var pct = t.runs ? 100 * (t.mirrored_runs || 0) / t.runs : 0;
   var nodes = [el("div", {cls:"readings"}, [
     reading("HiFi fish on gannet", n(t.fish_on_gannet), "of " + n(t.fish)),
     reading("Public runs", n(t.runs), "in " + n(pr.length) + " BioProjects"),
-    reading("Mirrored", n(pct, pct < 10 ? 1 : 0), "% of " + n(t.sra_gb / 1000, 2) + " TB"),
+    reading("Mirrored", n(pct, pct < 10 ? 1 : 0), "% of runs (" + n(t.sra_gb / 1000, 2) + " TB in SRA)"),
     reading("Phases done", n(t.phases_done), "of " + ph.length)
   ])];
   var eco = {};
   hf.forEach(function(h){ var e = h.ecotype || "unknown"; eco[e] = eco[e] || [0, 0]; eco[e][0]++; if (h.on_gannet) eco[e][1]++; });
   var el2 = Object.keys(eco).map(function(k){ return eco[k][1] + " of " + eco[k][0] + " " + k; });
   if (el2.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text:"HiFi BAMs on gannet: " + el2.join(", ") + (t.hifi_counted ? "; bases counted for " + n(t.hifi_counted) + "." : "; bases not counted yet.")}));
-  nodes.push(el("h4", {cls:"mini", text: n(mgb, 1) + " GB of public SRA data mirrored · " + n(t.mirrored_runs) + " of " + n(t.runs) + " runs"}));
+  nodes.push(el("h4", {cls:"mini", text: n(t.mirrored_runs) + " of " + n(t.runs) + " public runs mirrored · " + n(mgb, 1) + " GB on gannet"}));
   nodes.push(bar(pct, "ok"));
   var cur = ph.filter(function(p){ return p.status === "in_progress"; });
   if (cur.length) nodes.push(el("ul", {cls:"plain"}, cur.map(function(p){
@@ -1830,11 +1900,16 @@ function renderPecPro(r){
   setAge(id, d.generated_at, PEC_STALE_H);
   var n = function(x){ return x == null ? "—" : Number(x).toLocaleString("en-US"); };
   var sm = (d.phase0 && d.phase0.summary) || {};
-  var pct = t.orfs ? 100 * t.structures_available / t.orfs : 0;
+  // structures_available can count one protein twice (an ESMFold model and an AFDB model), so it can exceed the
+  // proteome. Cap it, and say so, rather than show more structures than proteins.
+  var over = t.orfs && t.structures_available > t.orfs;
+  var have = over ? t.orfs : t.structures_available;
+  var pct = t.orfs ? 100 * have / t.orfs : 0;
+  var vir = d.virulence || {};
   var nodes = [el("div", {cls:"readings"}, [
     reading("Proteins (ORFs)", n(t.orfs)),
-    reading("Structures in hand", n(t.structures_available), Math.round(pct) + "%"),
-    reading("Priority for AF2", n(sm.priority_colabfold_set)),
+    reading("Structures in hand", over ? "≤" + n(t.orfs) : n(have), over ? "count unreliable" : Math.round(pct) + "%"),
+    vir.proteins != null ? reading("Proteins with virulence hits", n(vir.proteins), n(vir.hypothetical_proteins) + " hypothetical") : reading("Priority for AF2", n(sm.priority_colabfold_set)),
     reading("Phases done", n(t.phases_done), "of " + (t.phases || ph.length))
   ])];
   var bits = [];
@@ -1842,8 +1917,9 @@ function renderPecPro(r){
   if (sm.t6ss_core_genes != null) bits.push(n(sm.t6ss_core_genes) + " T6SS core genes (" + n(sm.t6ss_neighborhood_orfs) + " ORFs in their neighbourhoods)");
   if (sm.toxin_keyword_orfs != null) bits.push(n(sm.toxin_keyword_orfs) + " toxin-keyword ORFs");
   if (bits.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: (d.organism || "FHCF-3") + ": " + bits.join(", ") + "."}));
-  nodes.push(el("h4", {cls:"mini", text: n(t.structures_available) + " of " + n(t.orfs) + " proteins have a structure"}));
+  nodes.push(el("h4", {cls:"mini", text: over ? "Nearly all " + n(t.orfs) + " proteins have a structure" : n(have) + " of " + n(t.orfs) + " proteins have a structure"}));
   nodes.push(bar(pct, "ok"));
+  if (over) nodes.push(el("p", {cls:"err", text:"data.json reports " + n(t.structures_available) + " structures for " + n(t.orfs) + " proteins, so some are counted twice. The fix belongs in Pec Pro's dashboard build."}));
   var cur = ph.filter(function(p){ return p.status === "in_progress"; });
   if (cur.length) nodes.push(el("ul", {cls:"plain"}, cur.map(function(p){
     return el("li", {}, [pill("warn", "Phase " + p.id), " " + p.title, p.note ? el("span", {cls:"muted", style:"font-size:13px", text:" · " + p.note}) : null]);
@@ -1863,7 +1939,8 @@ function renderPecPro(r){
   var h = hoursSince(d.generated_at);
   if (h != null && h > PEC_STALE_H) issue(sys, "warn", "Pec Pro dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
   else if (d.gannet_available === false) issue(sys, "warn", "Pec Pro can't read gannet");
-  else mark(sys, "ok", n(t.structures_available) + "/" + n(t.orfs) + " structures" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
+  else if (over) issue(sys, "warn", "Pec Pro counts more structures than proteins");
+  else mark(sys, "ok", n(have) + "/" + n(t.orfs) + " structures" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
 /* ---------- Project Pink Duck ---------- */
@@ -1887,6 +1964,8 @@ function renderPinkDuck(r){
     reading("Hypotheses tested", n(t.hypotheses_tested), "of " + n(t.hypotheses)),
     reading("Phases done", n(t.phases_done), "of " + ph.length)
   ])];
+  var ans = d.findings && d.findings.answer;
+  if (ans && ans.text) nodes.push(el("p", {style:"margin:6px 0 0;font-size:14px"}, [el("strong", {text:"Answer so far" + (ans.as_of ? " (" + ans.as_of + ")" : "") + ": "}), ans.text]));
   nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: n(t.oysters) + " oysters (" + n(t.control) + " control, " + n(t.enriched) + " enriched) from " + n(t.buckets) + " buckets, each with RNA-seq and MBD-BS; " + n(t.sra_gb) + " GB in SRA."}));
   nodes.push(el("h4", {cls:"mini", text: n(t.runs_on_gannet) + " of " + n(t.runs) + " runs mirrored to gannet"}));
   nodes.push(bar(t.runs ? 100 * t.runs_on_gannet / t.runs : 0, "ok"));
@@ -1909,7 +1988,9 @@ function renderPinkDuck(r){
   var h = hoursSince(d.generated_at);
   if (h != null && h > DUCK_STALE_H) issue(sys, "warn", "Pink Duck dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
   else if (d.gannet_available === false) issue(sys, "warn", "Pink Duck can't read gannet");
-  else mark(sys, "ok", n(t.runs_on_gannet) + "/" + n(t.runs) + " runs on gannet" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
+  var failed = gates.filter(function(g){ return g.status === "fail"; });
+  if (failed.length) issue(sys, "warn", "Pink Duck gate " + failed.map(function(g){ return g.id; }).join(", ") + " failed: " + failed.map(function(g){ return g.title; }).join("; "));
+  mark(sys, "ok", n(t.runs_on_gannet) + "/" + n(t.runs) + " runs on gannet" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
 /* ---------- Project Shell Fold ---------- */
@@ -1930,7 +2011,13 @@ function renderShellFold(r){
   nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: (d.virus || "OsHV-1") + " " + (d.oshv1_accession || "") + " against " + n(t.host_genes) + " oyster genes (" + (d.gigas_accession || "") + "); " + n(t.all_vs_all) + " pairs all-vs-all."}));
   nodes.push(el("h4", {cls:"mini", text: n(t.structures_done) + " of " + n(t.viral_proteins) + " viral structures folded"}));
   nodes.push(bar(t.viral_proteins ? 100 * t.structures_done / t.viral_proteins : 0, "ok"));
-  if (c.gpu_hour_budget != null) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: n(c.gpu_hours_planned) + " of " + n(c.gpu_hour_budget) + " GPU-hours planned on " + (c.cluster || "Hyak") + (c.partition ? " (" + c.partition + ")" : "") + "."}));
+  // The co-folding plan: the site sizes it by the science, not an allowance, so show the plan rather than a budget.
+  var sz = d.sizing || {}, gh = sz.total_gpu_hours != null ? sz.total_gpu_hours : c.gpu_hours_planned;
+  var plan = [];
+  if (sz.total_pairs != null) plan.push(n(sz.total_pairs) + " co-fold pairs" + (sz.measured === false ? " (provisional)" : ""));
+  if (gh != null) plan.push("about " + n(Math.round(gh)) + " GPU-hours" + (c.wall_hours_estimate != null ? ", " + c.wall_hours_estimate + " h wall clock" : ""));
+  if (c.msa_hours_estimate != null) plan.push("about " + c.msa_hours_estimate + " h of MSAs off-cluster");
+  if (plan.length) nodes.push(el("p", {cls:"muted", style:"margin:4px 0 0;font-size:13px", text: "Plan: " + plan.join("; ") + " on " + (c.cluster || "Hyak") + (c.partition ? " " + c.partition : "") + (c.gpu ? " (" + c.gpu + ")" : "") + "."}));
   var cur = ph.filter(function(p){ return p.status === "in_progress"; });
   var next = ph.filter(function(p){ return p.status !== "done"; })[0];
   if (cur.length) nodes.push(el("ul", {cls:"plain"}, cur.map(function(p){ return el("li", {}, [pill("warn", "Phase " + p.id), " " + p.title]); })));
@@ -1957,11 +2044,17 @@ function renderOshvPpi(r){
   var n = function(x){ return x == null ? "—" : Number(x).toLocaleString("en-US"); };
   var c = d.compute || {}, stages = d.stages || [];
   var runs = arms.reduce(function(a, x){ return a + (x.runs || 0); }, 0);
+  // The site's budget tile is seed 1 plus replication; seed 1 alone understates it.
+  var gpuH = t.est_total_h200_h != null ? t.est_total_h200_h : t.est_seed1_h200_h;
+  var overH = c.free_gpu_hours != null && gpuH != null ? gpuH - c.free_gpu_hours : 0;
+  // Nothing is written to gannet until phase 2, and the site hides this warning until then too.
+  var gannetDown = d.gannet_available === false && (t.phases_done || 0) > 1;
   var nodes = [el("div", {cls:"readings"}, [
     reading("Seed-1 pairs", n(t.planned_seed1_pairs), n(arms.length) + " arms"),
     reading("Runs done", n(runs), "of " + n(t.planned_seed1_pairs)),
-    reading("H200-hours est.", n(t.est_seed1_h200_h), "of " + n(c.free_gpu_hours) + " free"),
-    reading("Seed-stable hits", t.seed_stable_hits == null ? "—" : n(t.seed_stable_hits), "phases " + n(t.phases_done) + "/" + n(t.phases || ph.length))
+    reading("H200-hours est.", n(gpuH), "of " + n(c.free_gpu_hours) + " free" + (overH > 0 && c.rate_usd_per_gpu_h ? ", ~$" + Math.round(overH * c.rate_usd_per_gpu_h) + " over" : "")),
+    reading("Seed-stable hits", t.seed_stable_hits == null ? "—" : n(t.seed_stable_hits)),
+    reading("Phases done", n(t.phases_done), "of " + n(t.phases || ph.length))
   ])];
   nodes.push(el("h4", {cls:"mini", text: n(runs) + " of " + n(t.planned_seed1_pairs) + " seed-1 pairs folded"}));
   nodes.push(bar(t.planned_seed1_pairs ? 100 * runs / t.planned_seed1_pairs : 0, "ok"));
@@ -1977,11 +2070,12 @@ function renderOshvPpi(r){
   if (Array.isArray(d.open_decisions) && d.open_decisions.length) foot.push(d.open_decisions.length + " open decision" + (d.open_decisions.length === 1 ? "" : "s"));
   if (d.commit) foot.push("built from " + d.commit);
   if (foot.length) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: foot.join("; ") + "."}));
-  if (d.gannet_available === false) nodes.push(el("p", {cls:"err", text:"The gannet project tree could not be read."}));
+  if (gannetDown) nodes.push(el("p", {cls:"err", text:"The gannet project tree could not be read."}));
   body(id, nodes);
   var h = hoursSince(d.generated_at);
   if (h != null && h > PPI_STALE_H) issue(sys, "warn", "hos-pip dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
-  else if (d.gannet_available === false) issue(sys, "warn", "hos-pip can't read gannet");
+  else if (gannetDown) issue(sys, "warn", "hos-pip can't read gannet");
+  if (overH > 0) issue(sys, "warn", "hos-pip plan is " + n(Math.round(overH * 10) / 10) + " H200-hours over the free allocation");
   else mark(sys, "ok", n(runs) + "/" + n(t.planned_seed1_pairs) + " pairs" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
@@ -1994,7 +2088,7 @@ function renderField(r){
   setAge(id, d.generated_at, FIELD_STALE_H);
   var v = function(x, dp, u){ return x == null ? "—" : fmt(x, dp) + (u || ""); };
   var groups = [["field", "Grow-out sites"], ["hatchery", "Hatcheries"]];
-  var nodes = [];
+  var nodes = [], flagged = 0;
   groups.forEach(function(g){
     var rows = sites.filter(function(s){ return s.kind === g[0]; });
     if (!rows.length) return;
@@ -2003,9 +2097,12 @@ function renderField(r){
       el("thead", {}, [el("tr", {}, [el("th", {text:"Site"}), el("th", {cls:"r", text:"Water"}), el("th", {cls:"r", text:"Salinity"}), el("th", {cls:"r", text:"Air"}), el("th", {cls:"r", text:"Rain 72 h"})])]),
       el("tbody", {}, rows.map(function(s){
         var wt = s.water_temp_c, sal = s.salinity_psu, air = s.air_temp_c;
+        // flag water readings that aren't a nearby in-water gauge or are over 12 h older than the build
+        var odd = wt && (/satellite/i.test(wt.station || "") || (wt.t && d.generated_at && (Date.parse(d.generated_at) - Date.parse(wt.t)) / 36e5 > FIELD_OLD_H));
+        if (odd) flagged++;
         return el("tr", {title: s.context || ""}, [
-          el("td", {}, [el("a", {href: "https://oysterseed.farm/field-conditions/site.html?id=" + encodeURIComponent(s.id), target:"_blank", rel:"noopener", text: s.name.replace(/ \(.*\)$/, "")}), el("span", {cls:"muted", style:"font-size:12px", text: " " + (s.coast || "")})]),
-          el("td", {cls:"r num", title: wt ? wt.station + ", " + fmt(wt.distance_km, 0) + " km, " + ago(wt.t) : "", text: v(wt && wt.v, 1, " °C")}),
+          el("td", {}, [el("a", {href: "https://oysterseed.farm/field-conditions/site.html?id=" + encodeURIComponent(s.id), target:"_blank", rel:"noopener", text: /confirm/i.test(s.name) ? s.name : s.name.replace(/ \(.*\)$/, "")}), el("span", {cls:"muted", style:"font-size:12px", text: " " + (s.coast || "")})]),
+          el("td", {cls:"r num" + (odd ? " muted" : ""), title: wt ? wt.station + ", " + fmt(wt.distance_km, 0) + " km, " + ago(wt.t) : "", text: v(wt && wt.v, 1, " °C") + (odd ? " †" : "")}),
           el("td", {cls:"r num", title: sal ? sal.station + ", " + ago(sal.t) : "", text: v(sal && sal.v, 1)}),
           el("td", {cls:"r num", text: v(air && air.v, 1, " °C")}),
           el("td", {cls:"r num", text: v(s.rain_72h_mm, 1, " mm")})
@@ -2013,7 +2110,7 @@ function renderField(r){
       }))])]));
   });
   var noWater = sites.filter(function(s){ return !s.water_temp_c; }).length;
-  nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "Nearest public stations to each site; hover a reading for the station and its distance." + (noWater ? " " + noWater + " of " + sites.length + " sites have no water station nearby yet." : "")}));
+  nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "Nearest public stations to each site; hover a reading for the station and its distance." + (noWater ? " " + noWater + " of " + sites.length + " sites have no water station nearby yet." : "") + (flagged ? " † satellite estimate or more than " + FIELD_OLD_H + " h old; hover for the source." : "")}));
   body(id, nodes);
   var h = hoursSince(d.generated_at);
   if (h != null && h > FIELD_STALE_H) issue(sys, "warn", "Field conditions are " + ago(d.generated_at).replace(" ago", "") + " old");
@@ -2187,9 +2284,9 @@ function load(){
       function(){ renderHosts(ext, int, R[7]); }, function(){ renderRavenLive(R[7], ext, int); },
       function(){ renderKlone(ext); }, function(){ renderAREE(R[8]); },
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
-      function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14]); },
+      function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14], R[12]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();

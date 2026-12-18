@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -28,8 +29,16 @@ def get(path, params=None):
     req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "lab-status"})
     if os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            # the search API allows 30 requests a minute; a 403 or 429 here is that limit, so wait it out
+            if e.code not in (403, 429) or attempt == 3:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or max(5, int(e.headers.get("X-RateLimit-Reset") or 0) - int(time.time()))
+            time.sleep(min(wait, 65))
 
 
 def search(scope, since):

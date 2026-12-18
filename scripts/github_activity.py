@@ -15,6 +15,9 @@ from claude_activity import first_name, get
 ORG = "RobertsLab"
 DAYS = 7
 RECENT = 12
+# Repos whose open pull requests the dashboard shows: data updates that wait for a human to merge them
+# (Conditioning Atlas weekly sweeps, SAFS Connector monthly refresh).
+WATCH = ["sr320/conditioning-atlas", "sr320/safs-connector"]
 
 
 def main(out):
@@ -58,10 +61,20 @@ def main(out):
 
     rows.sort(key=lambda x: x["last_at"], reverse=True)
     recent.sort(key=lambda x: x["at"], reverse=True)
+    watch = {}
+    for repo in WATCH:
+        try:
+            prs = get(f"/repos/{repo}/pulls", {"state": "open", "per_page": 50})
+        except Exception as e:  # one unreadable repo shouldn't drop the activity summary
+            print(f"could not read pull requests for {repo}: {e}", file=sys.stderr)
+            continue
+        watch[repo] = [{"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
+                        "created_at": p["created_at"], "url": p["html_url"]} for p in prs]
+
     doc = {
         "updated_at": now.isoformat(timespec="seconds"), "org": ORG, "days": DAYS,
         "total": sum(x["commits"] for x in rows), "people": sorted(people),
-        "repos": rows, "recent": recent[:RECENT],
+        "repos": rows, "recent": recent[:RECENT], "watch": watch,
     }
     with open(out, "w") as f:
         json.dump(doc, f, indent=1)

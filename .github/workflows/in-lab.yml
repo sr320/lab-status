@@ -35,8 +35,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install icalendar recurring_ical_events
-      - run: mkdir -p out && python scripts/in_lab.py out/in-lab.json
-      - run: python scripts/claude_activity.py out/claude.json
+      - name: Carry forward the last published Claude summary
+        # claude_activity.py can still fail on GitHub's search limit; keep the previous claude.json rather than publish none.
+        run: |
+          mkdir -p out
+          git fetch -q --depth 1 origin calendar-data && git show FETCH_HEAD:claude.json > out/claude.json || rm -f out/claude.json
+      - run: python scripts/in_lab.py out/in-lab.json
+      - run: python scripts/claude_activity.py out/claude.json.new && mv out/claude.json.new out/claude.json
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
