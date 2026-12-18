@@ -346,7 +346,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     </div>
 
     <div>
-      <h2>hos-pip <a href="https://sr320.github.io/project-oshv-ppi/" target="_blank" rel="noopener">project-oshv-ppi</a></h2>
+      <h2>Hos Pip <a href="https://sr320.github.io/project-oshv-ppi/" target="_blank" rel="noopener">project-oshv-ppi</a></h2>
       <p class="sub">OsHV-1 against oyster proteins: a Boltz-2 co-folding screen in eight arms, calibrated against random pairs before choosing priming targets.</p>
       <section class="panel" id="p-oshvppi">
         <h3>Screen arms <span class="age" data-age></span></h3>
@@ -468,7 +468,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     <a href="https://sr320.github.io/project-pec-pro/" target="_blank" rel="noopener">Pec Pro</a>,
     <a href="https://sr320.github.io/project-pink-duck/" target="_blank" rel="noopener">Pink Duck</a>,
     <a href="https://sr320.github.io/project-shell-fold/" target="_blank" rel="noopener">Shell Fold</a> and
-    <a href="https://sr320.github.io/project-oshv-ppi/" target="_blank" rel="noopener">hos-pip</a> dashboards, the
+    <a href="https://sr320.github.io/project-oshv-ppi/" target="_blank" rel="noopener">Hos Pip</a> dashboards, the
     <a href="https://robertslab.github.io/acantha/" target="_blank" rel="noopener">Acantha</a> site, the
     <a href="https://sr320.github.io/safs-connector/" target="_blank" rel="noopener">SAFS Connector</a>, the
     <a href="https://robertslab.info/notebooks.html" target="_blank" rel="noopener">lab notebook</a> feeds, the
@@ -568,7 +568,7 @@ var DUCK_STALE_H = 12;
 // Project Shell Fold (OsHV-1 proteome folding and co-folding against oyster immune proteins) rebuilds data.json on every push and every three hours.
 var SHELL_URL = "https://sr320.github.io/project-shell-fold/data.json";
 var SHELL_STALE_H = 12;
-// Project hos-pip (OsHV-1 x oyster Boltz-2 co-folding screen) rebuilds data.json on every push and every three hours.
+// Project Hos Pip (OsHV-1 x oyster Boltz-2 co-folding screen) rebuilds data.json on every push and every three hours.
 var PPI_URL = "https://sr320.github.io/project-oshv-ppi/data.json";
 var PPI_STALE_H = 12;
 // The Things Network shares gateway status with Packet Broker's public mapper, which needs no key and allows cross-origin reads.
@@ -2034,12 +2034,12 @@ function renderShellFold(r){
   else mark(sys, "ok", n(t.structures_done) + "/" + n(t.viral_proteins) + " structures" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
-/* ---------- Project hos-pip (OsHV-1 PPI screen) ---------- */
+/* ---------- Project Hos Pip (OsHV-1 PPI screen) ---------- */
 function renderOshvPpi(r){
-  var id = "p-oshvppi", sys = "hos-pip";
-  if (!r.ok){ fail(id, "hos-pip data not reachable (" + r.e.message + ")."); mark(sys, "unk", "site not reachable"); return; }
+  var id = "p-oshvppi", sys = "Hos Pip";
+  if (!r.ok){ fail(id, "Hos Pip data not reachable (" + r.e.message + ")."); mark(sys, "unk", "site not reachable"); return; }
   var d = r.v, t = d.totals, ph = d.phases, arms = d.arms;
-  if (!t || !Array.isArray(ph) || !Array.isArray(arms)){ fail(id, "hos-pip data.json loaded but its layout wasn't recognised."); mark(sys, "unk", "data layout changed"); return; }
+  if (!t || !Array.isArray(ph) || !Array.isArray(arms)){ fail(id, "Hos Pip data.json loaded but its layout wasn't recognised."); mark(sys, "unk", "data layout changed"); return; }
   setAge(id, d.generated_at, PPI_STALE_H);
   var n = function(x){ return x == null ? "—" : Number(x).toLocaleString("en-US"); };
   var c = d.compute || {}, stages = d.stages || [];
@@ -2073,9 +2073,9 @@ function renderOshvPpi(r){
   if (gannetDown) nodes.push(el("p", {cls:"err", text:"The gannet project tree could not be read."}));
   body(id, nodes);
   var h = hoursSince(d.generated_at);
-  if (h != null && h > PPI_STALE_H) issue(sys, "warn", "hos-pip dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
-  else if (gannetDown) issue(sys, "warn", "hos-pip can't read gannet");
-  if (overH > 0) issue(sys, "warn", "hos-pip plan is " + n(Math.round(overH * 10) / 10) + " H200-hours over the free allocation");
+  if (h != null && h > PPI_STALE_H) issue(sys, "warn", "Hos Pip dashboard is " + ago(d.generated_at).replace(" ago", "") + " old");
+  else if (gannetDown) issue(sys, "warn", "Hos Pip can't read gannet");
+  if (overH > 0) issue(sys, "warn", "Hos Pip plan is " + n(Math.round(overH * 10) / 10) + " H200-hours over the free allocation");
   else mark(sys, "ok", n(runs) + "/" + n(t.planned_seed1_pairs) + " pairs" + (cur.length ? ", phase " + cur.map(function(p){ return p.id; }).join("/") : ""));
 }
 
@@ -2150,7 +2150,7 @@ function renderBroodstock(r){
 }
 
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["Pink Duck","#p-pinkduck"],["Shell Fold","#p-shellfold"],["hos-pip","#p-oshvppi"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["Pink Duck","#p-pinkduck"],["Shell Fold","#p-shellfold"],["Hos Pip","#p-oshvppi"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
