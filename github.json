@@ -1,0 +1,226 @@
+{
+ "updated_at": "2026-12-19T20:03:52+00:00",
+ "org": "RobertsLab",
+ "days": 7,
+ "total": 74,
+ "people": [
+  "Ariana",
+  "Sam",
+  "Steven"
+ ],
+ "repos": [
+  {
+   "repo": "project-white-whale",
+   "url": "https://github.com/RobertsLab/project-white-whale",
+   "commits": 28,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-19T00:09:20Z"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning",
+   "commits": 7,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-18T22:28:55Z"
+  },
+  {
+   "repo": "current-findings",
+   "url": "https://github.com/RobertsLab/current-findings",
+   "commits": 1,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-18T17:11:45Z"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics",
+   "commits": 16,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-18T15:56:53Z"
+  },
+  {
+   "repo": "sams-notebook",
+   "url": "https://github.com/RobertsLab/sams-notebook",
+   "commits": 12,
+   "people": [
+    "Sam"
+   ],
+   "last_at": "2026-12-17T23:07:02Z"
+  },
+  {
+   "repo": "lab-memory-bot",
+   "url": "https://github.com/RobertsLab/lab-memory-bot",
+   "commits": 7,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-17T12:33:43Z"
+  },
+  {
+   "repo": "lab-website",
+   "url": "https://github.com/RobertsLab/lab-website",
+   "commits": 1,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-16T14:05:42Z"
+  },
+  {
+   "repo": "manchester-hardening",
+   "url": "https://github.com/RobertsLab/manchester-hardening",
+   "commits": 2,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-16T07:36:26Z"
+  }
+ ],
+ "recent": [
+  {
+   "repo": "project-white-whale",
+   "who": "Steven",
+   "at": "2026-12-19T00:09:20Z",
+   "msg": "OUC2023_TRIPLOID_GONAD_WGBS: summarized (record-run deadly_torricelli)",
+   "url": "https://github.com/RobertsLab/project-white-whale/commit/4662023e88cf86af8c0354cfe682352f7b34276c"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-12-18T22:28:55Z",
+   "msg": "updated temp plot",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/6c61020cddfbd1717e8e5cd0b9f0c043e939d41b"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-12-18T21:54:54Z",
+   "msg": "updated summary table",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/adb6f2d1043aa7ea66f751e3f10613dcf4243df4"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-12-18T21:54:24Z",
+   "msg": "updated temp logger plot",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/bce7ef12f2a6a57421cfb20254f136a7c1842cb7"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-12-18T20:31:04Z",
+   "msg": "added photos",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/9d1bdd4bd558d788182a3a5ad75188b8600f193b"
+  },
+  {
+   "repo": "project-gigas-conditioning",
+   "who": "Ariana",
+   "at": "2026-12-18T20:12:36Z",
+   "msg": "added photos",
+   "url": "https://github.com/RobertsLab/project-gigas-conditioning/commit/2658a3be7b9a34717cfed94b4f7cbcbb73ababf7"
+  },
+  {
+   "repo": "current-findings",
+   "who": "Steven",
+   "at": "2026-12-18T17:11:45Z",
+   "msg": "added red whale",
+   "url": "https://github.com/RobertsLab/current-findings/commit/35b7e53421169d3d7e649f4989d481db87b3607b"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "who": "Steven",
+   "at": "2026-12-18T15:56:53Z",
+   "msg": "JOHNSON2020_DERMO_RRBS: RNA-seq quantified (record-rnaseq tagseq_44337765); 34 of 40 libraries pass",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics/commit/66f1fb5adc2c6d6beb9fa4f00baab094396c8204"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "who": "Steven",
+   "at": "2026-12-18T15:48:24Z",
+   "msg": "JOHNSON2020_DERMO_RRBS: summarized (record-run rrbs_44337764)",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics/commit/ddd10707888ba088947db0ef6e9fad16283bb60e"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "who": "Steven",
+   "at": "2026-12-18T15:40:40Z",
+   "msg": "JOHNSON2020_DERMO_RRBS klone: resume by session ID, not run name",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics/commit/a0f98e371b143917e4685f98dc8e756cd556e66c"
+  },
+  {
+   "repo": "project-virginica-genomics",
+   "who": "Steven",
+   "at": "2026-12-18T15:33:52Z",
+   "msg": "JOHNSON2020_DERMO_RRBS: set study QC cutoffs (100k CpGs at 5x, 500k Tag-seq mapped)",
+   "url": "https://github.com/RobertsLab/project-virginica-genomics/commit/6e55d2ea721d5aa0aba255bdfbd64ce8c9a8d71d"
+  },
+  {
+   "repo": "project-white-whale",
+   "who": "Steven",
+   "at": "2026-12-18T13:09:04Z",
+   "msg": "OUC2023_TRIPLOID_GONAD_WGBS: fastq_staged",
+   "url": "https://github.com/RobertsLab/project-white-whale/commit/f6f5fa77a81a5ce437b31bbc112f3304d41be7ea"
+  }
+ ],
+ "watch": {
+  "sr320/conditioning-atlas": [
+   {
+    "number": 9,
+    "title": "Weekly literature sweep 2026-W51 (2026-12-01 to 2026-12-15)",
+    "branch": "sweep/2026-W51",
+    "created_at": "2026-12-15T11:11:52Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/9"
+   },
+   {
+    "number": 8,
+    "title": "Weekly literature sweep 2026-W50 (2026-11-24 to 2026-12-08)",
+    "branch": "sweep/2026-W50",
+    "created_at": "2026-12-08T03:25:12Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/8"
+   },
+   {
+    "number": 7,
+    "title": "Weekly literature sweep 2026-W49 (2026-11-17 to 2026-12-01)",
+    "branch": "sweep/2026-W49",
+    "created_at": "2026-12-01T04:28:37Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/7"
+   },
+   {
+    "number": 6,
+    "title": "Weekly literature sweep 2026-W48 (2026-11-10 to 2026-11-24)",
+    "branch": "sweep/2026-W48",
+    "created_at": "2026-11-24T01:27:48Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/6"
+   },
+   {
+    "number": 1,
+    "title": "Split Wang_2023 and Zhao_2024 into a/b study_ids; fail merge on id/DOI conflicts",
+    "branch": "claude/sweet-matsumoto-398431",
+    "created_at": "2026-09-18T02:57:49Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/1"
+   }
+  ],
+  "sr320/safs-connector": [
+   {
+    "number": 11,
+    "title": "Monthly data refresh (2026-12-03)",
+    "branch": "data-refresh",
+    "created_at": "2026-12-03T12:03:30Z",
+    "url": "https://github.com/sr320/safs-connector/pull/11"
+   },
+   {
+    "number": 8,
+    "title": "ORCID cross-check: confirm, add, and report missing works",
+    "branch": "feat/orcid",
+    "created_at": "2026-11-20T05:05:11Z",
+    "url": "https://github.com/sr320/safs-connector/pull/8"
+   }
+  ]
+ }
+}
