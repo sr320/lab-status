@@ -1230,8 +1230,11 @@ function sandboxEval(code){
 function getText(url){ return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }); }
 function getWgbs(page){
   return getText(page).then(function(t){
-    if (/<script[^>]+src=["']data\.js["']/.test(t)) return getText(page + "data.js");
-    var i = t.indexOf("const DATA"); if (i < 0) throw new Error("no DATA block on the page");
+    // The IPNV page loads data.js itself, once as <script src="data.js"> and now through document.write with a cache-buster,
+    // so take any mention of data.js on a page without an inline DATA block to mean the block is there.
+    var i = t.indexOf("const DATA");
+    if (i < 0 && /["'`]data\.js[?"'`]/.test(t)) return getText(page + "data.js");
+    if (i < 0) throw new Error("no DATA block on the page");
     var m = /\n\};?[ \t]*\r?\n/.exec(t.slice(i)); if (!m) throw new Error("DATA block not closed");
     return t.slice(i, i + m.index + m[0].length);
   }).then(function(code){ return sandboxEval(code + "\n;__out(DATA);"); });
