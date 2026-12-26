@@ -1,0 +1,162 @@
+{
+ "updated_at": "2026-12-26T16:49:38+00:00",
+ "org": "RobertsLab",
+ "days": 7,
+ "total": 18,
+ "people": [
+  "Ariana",
+  "Sam",
+  "Steven"
+ ],
+ "repos": [
+  {
+   "repo": "resazurin-assay-development",
+   "url": "https://github.com/RobertsLab/resazurin-assay-development",
+   "commits": 1,
+   "people": [
+    "Sam"
+   ],
+   "last_at": "2026-12-23T16:21:48Z"
+  },
+  {
+   "repo": "sams-notebook",
+   "url": "https://github.com/RobertsLab/sams-notebook",
+   "commits": 4,
+   "people": [
+    "Sam"
+   ],
+   "last_at": "2026-12-22T21:52:40Z"
+  },
+  {
+   "repo": "lab-website",
+   "url": "https://github.com/RobertsLab/lab-website",
+   "commits": 12,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-20T15:09:43Z"
+  },
+  {
+   "repo": "10K-seed-Cgigas",
+   "url": "https://github.com/RobertsLab/10K-seed-Cgigas",
+   "commits": 1,
+   "people": [
+    "Ariana"
+   ],
+   "last_at": "2026-12-20T01:41:46Z"
+  }
+ ],
+ "recent": [
+  {
+   "repo": "resazurin-assay-development",
+   "who": "Sam",
+   "at": "2026-12-23T16:21:48Z",
+   "msg": "add one decimal for vols <100uL in calculator",
+   "url": "https://github.com/RobertsLab/resazurin-assay-development/commit/2b4c4aa5a257737ad9e700d7ec031f5d51efe73a"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-22T21:52:40Z",
+   "msg": "render 20261216 resorufin nb on swoose",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/e854a78c3458b6ba34348d143fd50fff072aadcb"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-22T21:47:00Z",
+   "msg": "initial commit 20261216 resorufin stock nb",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/392e5748ef0455874784c655300cf84744eb0298"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-22T21:08:17Z",
+   "msg": "render 20261216 nb on swoose",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/6f4205d587863bbf2bdf4c5ef86b1f3544fa6e39"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-22T21:01:55Z",
+   "msg": "initial commit 20261216 pvec culture nb",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/27bb00ed337ff0c20247b5c8c120e3dfe0d7153c"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T15:09:43Z",
+   "msg": "Remove retracted wastewater microbiome paper from Publications",
+   "url": "https://github.com/RobertsLab/lab-website/commit/9e813451f44e257fdbe7d0702590f0267586a683"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T15:04:53Z",
+   "msg": "Add Crandall and Durkin 2026 papers; update snow crab title",
+   "url": "https://github.com/RobertsLab/lab-website/commit/6c980736a54cca66ad8452e5eeaf4c2662d5b446"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T15:00:59Z",
+   "msg": "Add Ashey et al. 2026 P. tuahiniensis genome preprint to Publications",
+   "url": "https://github.com/RobertsLab/lab-website/commit/fea4f9ed5e6f0f101777c75def296bafd1835c19"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T14:53:28Z",
+   "msg": "Remove Zach Bengtsson from Lab Notebooks page",
+   "url": "https://github.com/RobertsLab/lab-website/commit/66504918077310485fa20961a41074b959c6e80e"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T14:52:39Z",
+   "msg": "Remove GG Foster and Celeste Valdivia from Lab Notebooks page",
+   "url": "https://github.com/RobertsLab/lab-website/commit/4aff55a56b65ad78033b2fab12be0a3532f02d7f"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T14:51:44Z",
+   "msg": "Add Seorim Choi's notebook to Lab Notebooks page",
+   "url": "https://github.com/RobertsLab/lab-website/commit/b72f53dd9df569fa3e807979cacecd9b435598a6"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-20T14:50:28Z",
+   "msg": "Add Mila Stanko and Amelia Sie to undergraduate students",
+   "url": "https://github.com/RobertsLab/lab-website/commit/bee5449c031555de858abdf8f1fbcc036bf42b77"
+  }
+ ],
+ "watch": {
+  "sr320/conditioning-atlas": [
+   {
+    "number": 1,
+    "title": "Split Wang_2023 and Zhao_2024 into a/b study_ids; fail merge on id/DOI conflicts",
+    "branch": "claude/sweet-matsumoto-398431",
+    "created_at": "2026-09-18T02:57:49Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/1"
+   }
+  ],
+  "sr320/safs-connector": [
+   {
+    "number": 11,
+    "title": "Monthly data refresh (2026-12-03)",
+    "branch": "data-refresh",
+    "created_at": "2026-12-03T12:03:30Z",
+    "url": "https://github.com/sr320/safs-connector/pull/11"
+   },
+   {
+    "number": 8,
+    "title": "ORCID cross-check: confirm, add, and report missing works",
+    "branch": "feat/orcid",
+    "created_at": "2026-11-20T05:05:11Z",
+    "url": "https://github.com/sr320/safs-connector/pull/8"
+   }
+  ]
+ }
+}

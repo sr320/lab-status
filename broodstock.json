@@ -1,0 +1,190 @@
+{
+ "updated_at": "2026-12-26T16:49:44+00:00",
+ "org": "oyster-broodstock",
+ "days": 7,
+ "total": 10,
+ "people": [
+  "Ariana",
+  "Katerlaboda",
+  "Sam"
+ ],
+ "open_issues": 8,
+ "open_prs": 0,
+ "repos": [
+  {
+   "repo": "predictive-phenotyping",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-24T00:49:29Z",
+   "commits": 9,
+   "people": [
+    "Ariana",
+    "Katerlaboda"
+   ],
+   "open_issues": 4,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-24T00:43:55Z",
+    "msg": "Experiment reports: a run on protected main opens a pull request instead of failing",
+    "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/6186ea31d469059271af7f55b076a0cdc3fad039"
+   }
+  },
+  {
+   "repo": "research-development",
+   "url": "https://github.com/oyster-broodstock/research-development",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-23T21:43:02Z",
+   "commits": 1,
+   "people": [
+    "Sam"
+   ],
+   "open_issues": 3,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-23T21:42:59Z",
+    "msg": "add resorufin std curve data",
+    "url": "https://github.com/oyster-broodstock/research-development/commit/534031101da8ddeadda2b185e21d30751d98275c"
+   }
+  },
+  {
+   "repo": "breeding-priming",
+   "url": "https://github.com/oyster-broodstock/breeding-priming",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-21T22:39:25Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-14T19:52:47Z",
+    "msg": "deleted vims mock data",
+    "url": "https://github.com/oyster-broodstock/breeding-priming/commit/0886c3f18c7fb4cd20b6bea3f17e354cbca5f625"
+   }
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io",
+   "description": "Public facing project website",
+   "pages": "https://oyster-broodstock.github.io/",
+   "pushed_at": "2026-12-10T17:11:51Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-10T17:11:46Z",
+    "msg": "added image",
+    "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/48f51811a7c3be29de426cb3849e08cb7e865449"
+   }
+  },
+  {
+   "repo": "field-conditions",
+   "url": "https://github.com/oyster-broodstock/field-conditions",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/field-conditions/",
+   "pushed_at": "2026-12-26T13:34:57Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 1,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-06T00:09:56Z",
+    "msg": "Credit the Whiskey Creek dataset on the site, baselines and About pages",
+    "url": "https://github.com/oyster-broodstock/field-conditions/commit/5f39b287f64c6722a04103162536fafb2f92c5e7"
+   }
+  },
+  {
+   "repo": "workforce-extension",
+   "url": "https://github.com/oyster-broodstock/workforce-extension",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-11-11T22:49:44Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-11T22:46:16Z",
+    "msg": "Add data/ directory with per-node raw/processed structure and mock data",
+    "url": "https://github.com/oyster-broodstock/workforce-extension/commit/19a5fa46cd89795b43048b84b3c5ca3223c7bd51"
+   }
+  },
+  {
+   "repo": "explorer",
+   "url": "https://github.com/oyster-broodstock/explorer",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/explorer/",
+   "pushed_at": "2026-11-10T16:43:24Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-10T16:43:23Z",
+    "msg": "Add files via upload",
+    "url": "https://github.com/oyster-broodstock/explorer/commit/756fb196a50201a928cd3dcffd0d2cd39edf280b"
+   }
+  }
+ ],
+ "recent": [
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Ariana",
+   "at": "2026-12-24T00:43:55Z",
+   "msg": "Experiment reports: a run on protected main opens a pull request instead of failing",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/6186ea31d469059271af7f55b076a0cdc3fad039"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Katerlaboda",
+   "at": "2026-12-24T00:04:02Z",
+   "msg": "Update datasheet_C1-UW-training.xlsx",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/89996920c9a73b0fd5bef70ecaa5a49ec52d4863"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Katerlaboda",
+   "at": "2026-12-23T23:00:09Z",
+   "msg": "update file types and locations",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/13b6ce31371e796e048ab6400580a2f7910fdfcf"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Katerlaboda",
+   "at": "2026-12-23T22:49:35Z",
+   "msg": "updating upload",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/f04ac2c6db3c9f15a9f0e115301637455037e9ce"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Ariana",
+   "at": "2026-12-23T22:35:26Z",
+   "msg": "added UW metadata",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/666451402c216788dbf1a3227aa8631e7780a620"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Ariana",
+   "at": "2026-12-23T22:30:02Z",
+   "msg": "Read datasheet tabs saved as CSV (runs_, wells_); clean up C1-UW-rztemptesterl",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/3757dcce55250ced020f844985724f9fa2865735"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Ariana",
+   "at": "2026-12-23T22:03:08Z",
+   "msg": "No separate reviewer: 0 required approvals, Code Owners review off; the data manager's merge is the approval",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/504a0a926d7c9c50800eb2e8c1fbeb490b606a7a"
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "who": "Ariana",
+   "at": "2026-12-23T21:47:10Z",
+   "msg": "removed incorrect data files",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/b2c17ff3bc358ed59c78c363641451a72b5d3646"
+  }
+ ]
+}
