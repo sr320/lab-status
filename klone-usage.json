@@ -1,0 +1,242 @@
+{
+ "generated": "2026-12-26T16:08:03Z",
+ "accounts": [
+  "srlab",
+  "coenv"
+ ],
+ "window_days": 7,
+ "users": [
+  {
+   "user": "sr320",
+   "lab": true,
+   "now": {
+    "running": 3,
+    "pending": 6,
+    "cpus": 11,
+    "mem_gb": 33.0,
+    "pending_cpus": 12,
+    "partitions": {
+     "cpu-g2-coenv/cpu-g2": 8,
+     "compute-coenv/compute": 1,
+     "cpu-g2-mem2x-srlab/cpu-g2-mem2x": 2
+    },
+    "groups": {
+     "coenv": 9,
+     "srlab": 2
+    },
+    "pending_reasons": {
+     "BeginTime": 1
+    }
+   },
+   "window": {
+    "cpu_hours": 48548.6,
+    "ckpt_cpu_hours": 42942.6,
+    "groups": {
+     "coenv": 5082.7,
+     "srlab": 523.3,
+     "ckpt": 42942.6
+    },
+    "jobs": 11225,
+    "completed": 10755,
+    "problems": {
+     "FAILED": 227,
+     "CANCELLED": 199,
+     "PREEMPTED": 41,
+     "TIMEOUT": 1,
+     "NODE_FAIL": 1
+    }
+   }
+  },
+  {
+   "user": "other coenv",
+   "lab": false,
+   "now": {
+    "running": 5,
+    "pending": 2,
+    "cpus": 40,
+    "mem_gb": 312.5,
+    "pending_cpus": 250,
+    "partitions": {
+     "cpu-g2-coenv/cpu-g2": 40
+    },
+    "groups": {
+     "coenv": 40
+    },
+    "pending_reasons": {
+     "user env retrieval failed requeued held": 2
+    }
+   },
+   "window": {
+    "cpu_hours": 54822.7,
+    "ckpt_cpu_hours": 0.0,
+    "groups": {
+     "coenv": 54822.7
+    },
+    "jobs": 1070,
+    "completed": 976,
+    "problems": {
+     "TIMEOUT": 11,
+     "FAILED": 23,
+     "CANCELLED": 60
+    }
+   }
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-20",
+   "own": 1285.2,
+   "ckpt": 2750.6,
+   "groups": {
+    "coenv": 1182.6,
+    "srlab": 102.6,
+    "ckpt": 2750.6
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "own": 855.1,
+   "ckpt": 3194.9,
+   "groups": {
+    "coenv": 786.1,
+    "srlab": 69.0,
+    "ckpt": 3194.9
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "own": 885.9,
+   "ckpt": 7899.6,
+   "groups": {
+    "coenv": 785.1,
+    "srlab": 100.8,
+    "ckpt": 7899.6
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "own": 899.1,
+   "ckpt": 17503.2,
+   "groups": {
+    "coenv": 768.4,
+    "srlab": 130.7,
+    "ckpt": 17503.2
+   }
+  },
+  {
+   "date": "2026-12-24",
+   "own": 887.9,
+   "ckpt": 3662.5,
+   "groups": {
+    "coenv": 814.0,
+    "srlab": 73.8,
+    "ckpt": 3662.5
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "own": 776.3,
+   "ckpt": 7931.8,
+   "groups": {
+    "coenv": 730.2,
+    "srlab": 46.1,
+    "ckpt": 7931.8
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "own": 16.5,
+   "ckpt": 0.0,
+   "groups": {
+    "coenv": 16.2,
+    "srlab": 0.3,
+    "ckpt": 0.0
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "id": "44752769",
+   "user": "sr320",
+   "partition": "cpu-g2",
+   "group": "coenv",
+   "name": "bm-mirror-retry",
+   "state": "RUNNING",
+   "elapsed_s": 7304,
+   "cpus": 8,
+   "nodes": "n3442",
+   "reason": null
+  },
+  {
+   "id": "44757771",
+   "user": "sr320",
+   "partition": "cpu-g2-mem2x",
+   "group": "srlab",
+   "name": "bm-pilot-GAVERY2018_HAT\u2026",
+   "state": "RUNNING",
+   "elapsed_s": 495,
+   "cpus": 2,
+   "nodes": "n3441",
+   "reason": null
+  },
+  {
+   "id": "44049634",
+   "user": "sr320",
+   "partition": "compute",
+   "group": "coenv",
+   "name": "klone_usage.sh",
+   "state": "RUNNING",
+   "elapsed_s": 7,
+   "cpus": 1,
+   "nodes": "n3193",
+   "reason": null
+  },
+  {
+   "id": "44049633",
+   "user": "sr320",
+   "partition": "ckpt",
+   "group": "ckpt",
+   "name": "hyakalloc_snapshot.sh",
+   "state": "PENDING",
+   "elapsed_s": null,
+   "cpus": 1,
+   "nodes": null,
+   "reason": "BeginTime"
+  }
+ ],
+ "jobs_total": 4,
+ "disks": [
+  {
+   "path": "/mmfs1/home/sr320",
+   "total_gb": 2827023.6,
+   "used_gb": 2497012.0,
+   "free_gb": 330011.6,
+   "files": 77477663,
+   "files_total": 100000768
+  },
+  {
+   "path": "/mmfs1/gscratch/srlab",
+   "total_gb": 10240.0,
+   "used_gb": 8653.0,
+   "free_gb": 1587.0,
+   "files": 1704279,
+   "files_total": 10000000
+  },
+  {
+   "path": "/mmfs1/gscratch/coenv",
+   "total_gb": 30720.0,
+   "used_gb": 22494.2,
+   "free_gb": 8225.8,
+   "files": 15834671,
+   "files_total": 30000000
+  },
+  {
+   "path": "/mmfs1/gscratch/scrubbed/sr320",
+   "total_gb": 153600.0,
+   "used_gb": 146178.2,
+   "free_gb": 7421.8,
+   "files": 170664801,
+   "files_total": 1000000000
+  }
+ ]
+}
