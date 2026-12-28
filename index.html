@@ -385,6 +385,15 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
         <div data-body><p class="muted">Loading…</p></div>
       </section>
     </div>
+
+    <div>
+      <h2>Sea Louse Interactome <a href="https://crisgallardo.github.io/Salmon_sealouse_interactome/" target="_blank" rel="noopener">Salmon_sealouse_interactome</a></h2>
+      <p class="sub">A vaccine antigen for Atlantic salmon from the sea louse <i>Caligus rogercresseyi</i>: Kunitz/BPTI protease inhibitors, from a Boltz-2 interaction screen to three recombinant constructs. INCAR, Universidad de Concepción.</p>
+      <section class="panel" id="p-sealouse">
+        <h3>Phases and constructs <span class="age" data-age></span></h3>
+        <div data-body><p class="muted">Loading…</p></div>
+      </section>
+    </div>
   </div>
 
   <h2 id="notebooks">Lab notebooks <a href="https://robertslab.info/notebooks.html" target="_blank" rel="noopener">robertslab.info/notebooks</a></h2>
@@ -583,6 +592,10 @@ var NAMA_STALE_H = 12;
 // Project Pec Pro (Vibrio pectenicida structural annotation) rebuilds data.json on every push and every three hours.
 var PEC_URL = "https://sr320.github.io/project-pec-pro/data.json";
 var PEC_STALE_H = 12;
+// Salmon_sealouse_interactome (Caligus x Salmo): its build copies the hand-edited dashboard/estado.json to the site.
+// Text in it is in Spanish and is shown as written. "actualizado" is a date only, so staleness is in days.
+var SEALOUSE_URL = "https://crisgallardo.github.io/Salmon_sealouse_interactome/estado.json";
+var SEALOUSE_STALE_D = 30;
 // Project Pink Duck (gut bacteria, methylation and expression in eastern oyster) rebuilds data.json on every push and every three hours.
 var DUCK_URL = "https://sr320.github.io/project-pink-duck/data.json";
 var DUCK_STALE_H = 12;
@@ -2220,8 +2233,45 @@ function renderUwIt(r){
   else if (!off.length) mark(sys, "ok", "all " + svcs.length + " services normal");
 }
 
+function renderSeaLouse(r){
+  var id = "p-sealouse", sys = "Sea Louse";
+  if (!r.ok){ fail(id, "Sea louse interactome data not reachable (" + r.e.message + ")."); mark(sys, "unk", "site not reachable"); return; }
+  var d = r.v, ph = d.fases;
+  if (!Array.isArray(ph) || !ph.length){ fail(id, "estado.json loaded but its layout wasn't recognised."); mark(sys, "unk", "data layout changed"); return; }
+  // estado.json may carry inline HTML (<i>species</i>); everything here is set as text, so drop the tags
+  var txt = function(x){ return String(x == null ? "" : x).replace(/<[^>]*>/g, ""); };
+  var upd = d.actualizado ? d.actualizado + "T12:00:00" : null;   // date only: noon local keeps "x days ago" honest
+  setAge(id, upd, SEALOUSE_STALE_D * 24);
+  var done = ph.filter(function(f){ return f.estado === "done"; }).length;
+  var cur = ph.filter(function(f){ return f.estado !== "done"; })[0];
+  var tiles = el("div", {cls:"readings", style:"margin-top:10px"}, (d.tiles || []).map(function(t){
+    return reading(txt(t.label), t.valor == null ? "—" : txt(t.valor), t.valor == null ? "pending" : txt(t.sub));
+  }));
+  var nodes = [el("h4", {cls:"mini", style:"margin-top:4px", text: done + " of " + ph.length + " phases done"})];
+  nodes.push(bar(100 * done / ph.length, "ok"));
+  nodes.push(el("ul", {cls:"plain"}, ph.map(function(f){
+    var lv = f.estado === "done" ? "ok" : f.estado === "in_progress" ? "warn" : "unk";
+    var lbl = f.estado === "done" ? "done" : f.estado === "in_progress" ? "in progress" : "to do";
+    return el("li", {title: txt(f.detalle)}, [pill(lv, f.num + " · " + lbl), " " + txt(f.titulo),
+      f === cur && f.texto ? el("div", {cls:"muted", style:"font-size:13px;margin-top:2px", text: txt(f.texto)}) : null]);
+  })));
+  var pe = d.pedido;
+  if (pe && (pe.estado || pe.orden)) nodes.push(el("p", {style:"margin:8px 0 0;font-size:13px"}, [el("b", {text:"Order: "}),
+    txt([pe.proveedor, pe.orden].filter(Boolean).join(" ")) + (pe.estado ? ". " + txt(pe.estado) : "") + (pe.plazo ? " (" + txt(pe.plazo) + ")" : "")]));
+  nodes.push(tiles);
+  if (Array.isArray(d.decisiones_abiertas) && d.decisiones_abiertas.length){
+    nodes.push(el("h4", {cls:"mini", text:"Open decisions"}));
+    nodes.push(el("ul", {cls:"plain"}, d.decisiones_abiertas.map(function(x){ return el("li", {style:"font-size:13px", text: txt(x)}); })));
+  }
+  if (d.computo) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "Compute: " + txt(d.computo) + "."}));
+  body(id, nodes);
+  var h = hoursSince(upd);
+  if (h != null && h > SEALOUSE_STALE_D * 24) issue(sys, "warn", "Sea louse dashboard last updated " + ago(upd));
+  else mark(sys, "ok", done + " of " + ph.length + " phases done" + (cur ? "; now: " + txt(cur.titulo) : ""));
+}
+
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["UW IT","#p-uwit"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Blue Moni","#p-bluemoni"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["Pink Duck","#p-pinkduck"],["Shell Fold","#p-shellfold"],["Hos Pip","#p-oshvppi"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["UW IT","#p-uwit"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Blue Moni","#p-bluemoni"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["Pink Duck","#p-pinkduck"],["Shell Fold","#p-shellfold"],["Hos Pip","#p-oshvppi"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Sea Louse","#p-sealouse"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
@@ -2348,7 +2398,8 @@ function load(){
     settle(getJSON(SHELL_URL)),
     settle(getJSON(PPI_URL)),
     settle(getJSON(WHALES[3].url)),
-    settle(getJSON(UWIT_URL))
+    settle(getJSON(UWIT_URL)),
+    settle(getJSON(SEALOUSE_URL))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -2359,7 +2410,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14], R[12]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }, function(){ renderWhale(WHALES[3], R[38]); }, function(){ renderUwIt(R[39]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }, function(){ renderWhale(WHALES[3], R[38]); }, function(){ renderUwIt(R[39]); }, function(){ renderSeaLouse(R[40]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
