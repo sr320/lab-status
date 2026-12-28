@@ -602,7 +602,9 @@ var NAMA_STALE_H = 12;
 var PEC_URL = "https://sr320.github.io/project-pec-pro/data.json";
 var PEC_STALE_H = 12;
 // crisgallardo's two interactome dashboards share one build tool: each copies its hand-edited dashboard/estado.json
-// to the site. Text in it is in Spanish and is shown as written. "actualizado" is a date only, so staleness is in days.
+// to the site. Its text is in Spanish; interactome-en.json (in this repo) holds the English, keyed by the exact Spanish
+// string, and anything not in it yet shows in Spanish. "actualizado" is a date only, so staleness is in days.
+var INTERACTOME_EN_URL = "interactome-en.json";
 var INTERACTOMES = [
   {id:"p-sealouse", sys:"Sea Louse", name:"Sea louse interactome", url:"https://crisgallardo.github.io/Salmon_sealouse_interactome/estado.json"},
   {id:"p-psal", sys:"Psal", name:"Psal interactome", url:"https://crisgallardo.github.io/Ssal_Psal_interactome/estado.json"}
@@ -2245,41 +2247,52 @@ function renderUwIt(r){
   else if (!off.length) mark(sys, "ok", "all " + svcs.length + " services normal");
 }
 
-function renderInteractome(c, r){
+function renderInteractome(c, r, tr){
   var id = c.id, sys = c.sys;
+  var dict = (tr && tr.ok && tr.v && tr.v.strings) || {}, missing = {};
   if (!r.ok){ fail(id, c.name + " data not reachable (" + r.e.message + ")."); mark(sys, "unk", "site not reachable"); return; }
   var d = r.v, ph = d.fases;
   if (!Array.isArray(ph) || !ph.length){ fail(id, "estado.json loaded but its layout wasn't recognised."); mark(sys, "unk", "data layout changed"); return; }
   // estado.json may carry inline HTML (<i>species</i>); everything here is set as text, so drop the tags
   var txt = function(x){ return String(x == null ? "" : x).replace(/<[^>]*>/g, ""); };
+  // English from interactome-en.json; a string it doesn't have yet stays in Spanish and is counted
+  var en = function(x){ var s = txt(x); if (!s) return s; if (Object.prototype.hasOwnProperty.call(dict, s)) return dict[s]; missing[s] = 1; return s; };
+  // tile values are bare Spanish-format numbers: 39.721 -> 39,721 and 0,912 -> 0.912
+  var num = function(x){ var s = txt(x);
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, ",");
+    if (/^\d+,\d+%?$/.test(s)) return s.replace(",", ".");
+    return /^[\d.,%]+$/.test(s) ? s : en(s); };
   var upd = d.actualizado ? d.actualizado + "T12:00:00" : null;   // date only: noon local keeps "x days ago" honest
   setAge(id, upd, INTERACTOME_STALE_D * 24);
   var done = ph.filter(function(f){ return f.estado === "done"; }).length;
   var cur = ph.filter(function(f){ return f.estado !== "done"; })[0];
   var tiles = el("div", {cls:"readings", style:"margin-top:10px"}, (d.tiles || []).map(function(t){
-    return reading(txt(t.label), t.valor == null ? "—" : txt(t.valor), t.valor == null ? "pending" : txt(t.sub));
+    return reading(en(t.label), t.valor == null ? "—" : num(t.valor), t.valor == null ? "pending" : en(t.sub));
   }));
   var nodes = [el("h4", {cls:"mini", style:"margin-top:4px", text: done + " of " + ph.length + " phases done"})];
   nodes.push(bar(100 * done / ph.length, "ok"));
   nodes.push(el("ul", {cls:"plain"}, ph.map(function(f){
     var lv = f.estado === "done" ? "ok" : f.estado === "in_progress" ? "warn" : "unk";
     var lbl = f.estado === "done" ? "done" : f.estado === "in_progress" ? "in progress" : "to do";
-    return el("li", {title: txt(f.detalle)}, [pill(lv, f.num + " · " + lbl), " " + txt(f.titulo),
-      f === cur && f.texto ? el("div", {cls:"muted", style:"font-size:13px;margin-top:2px", text: txt(f.texto)}) : null]);
+    return el("li", {title: en(f.detalle)}, [pill(lv, f.num + " · " + lbl), " " + en(f.titulo),
+      f === cur && f.texto ? el("div", {cls:"muted", style:"font-size:13px;margin-top:2px", text: en(f.texto)}) : null]);
   })));
   var pe = d.pedido;
   if (pe && (pe.estado || pe.orden)) nodes.push(el("p", {style:"margin:8px 0 0;font-size:13px"}, [el("b", {text:"Order: "}),
-    txt([pe.proveedor, pe.orden].filter(Boolean).join(" ")) + (pe.estado ? ". " + txt(pe.estado) : "") + (pe.plazo ? " (" + txt(pe.plazo) + ")" : "")]));
+    txt([pe.proveedor, pe.orden].filter(Boolean).join(" ")) + (pe.estado ? ". " + en(pe.estado) : "") + (pe.plazo ? " (" + en(pe.plazo) + ")" : "")]));
   nodes.push(tiles);
   if (Array.isArray(d.decisiones_abiertas) && d.decisiones_abiertas.length){
     nodes.push(el("h4", {cls:"mini", text:"Open decisions"}));
-    nodes.push(el("ul", {cls:"plain"}, d.decisiones_abiertas.map(function(x){ return el("li", {style:"font-size:13px", text: txt(x)}); })));
+    nodes.push(el("ul", {cls:"plain"}, d.decisiones_abiertas.map(function(x){ return el("li", {style:"font-size:13px", text: en(x)}); })));
   }
-  if (d.computo) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "Compute: " + txt(d.computo) + "."}));
+  if (d.computo) nodes.push(el("p", {cls:"muted", style:"margin:8px 0 0;font-size:13px", text: "Compute: " + en(d.computo) + "."}));
+  var nm = Object.keys(missing).length;
+  if (nm) nodes.push(el("p", {cls:"muted", style:"margin:6px 0 0;font-size:12px", title: Object.keys(missing).join("\n"),
+    text: nm + (nm === 1 ? " item isn't" : " items aren't") + " translated yet and " + (nm === 1 ? "shows" : "show") + " in Spanish" + (tr && tr.ok ? "." : " (the English table didn't load).")}));
   body(id, nodes);
   var h = hoursSince(upd);
   if (h != null && h > INTERACTOME_STALE_D * 24) issue(sys, "warn", c.name + " dashboard last updated " + ago(upd));
-  else mark(sys, "ok", done + " of " + ph.length + " phases done" + (cur ? "; now: " + txt(cur.titulo) : ""));
+  else mark(sys, "ok", done + " of " + ph.length + " phases done" + (cur ? "; now: " + en(cur.titulo) : ""));
 }
 
 /* ---------- summary ---------- */
@@ -2412,7 +2425,8 @@ function load(){
     settle(getJSON(WHALES[3].url)),
     settle(getJSON(UWIT_URL)),
     settle(getJSON(INTERACTOMES[0].url)),
-    settle(getJSON(INTERACTOMES[1].url))
+    settle(getJSON(INTERACTOMES[1].url)),
+    settle(getJSON(INTERACTOME_EN_URL))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -2423,7 +2437,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14], R[12]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }, function(){ renderWhale(WHALES[3], R[38]); }, function(){ renderUwIt(R[39]); }, function(){ renderInteractome(INTERACTOMES[0], R[40]); }, function(){ renderInteractome(INTERACTOMES[1], R[41]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }, function(){ renderWhale(WHALES[3], R[38]); }, function(){ renderUwIt(R[39]); }, function(){ renderInteractome(INTERACTOMES[0], R[40], R[42]); }, function(){ renderInteractome(INTERACTOMES[1], R[41], R[42]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
