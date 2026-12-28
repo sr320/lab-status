@@ -6,8 +6,9 @@ name: Scrape lab calendar
 # github.json (the last week of commits to RobertsLab repos),
 # broodstock.json (repo activity, issues and pull requests in the oyster-broodstock org),
 # notebooks.json (the latest post in each notebook on robertslab.info/notebooks.html),
-# ttn-gateway.json (the TTN gateway's console stats, read with the TTN_API_KEY secret) and
-# ttn-sensor.json (the last day of little-dragon-01 readings, read with the TTN_APP_API_KEY secret).
+# ttn-gateway.json (the TTN gateway's console stats, read with the TTN_API_KEY secret),
+# ttn-sensor.json (the last day of little-dragon-01 readings, read with the TTN_APP_API_KEY secret) and
+# uw-it-status.json (the services and active incidents on it.uw.edu/help/servicestatus).
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
@@ -35,11 +36,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install icalendar recurring_ical_events
-      - name: Carry forward the last published Claude summary
-        # claude_activity.py can still fail on GitHub's search limit; keep the previous claude.json rather than publish none.
+      - name: Carry forward the last published Claude and UW IT summaries
+        # claude_activity.py can still fail on GitHub's search limit, and uw_it_status.py fails if the UW page changes;
+        # keep the previous file rather than publish none.
         run: |
           mkdir -p out
           git fetch -q --depth 1 origin calendar-data && git show FETCH_HEAD:claude.json > out/claude.json || rm -f out/claude.json
+          git show FETCH_HEAD:uw-it-status.json > out/uw-it-status.json || rm -f out/uw-it-status.json
       - run: python scripts/in_lab.py out/in-lab.json
       - run: python scripts/claude_activity.py out/claude.json.new && mv out/claude.json.new out/claude.json
         continue-on-error: true
@@ -65,6 +68,8 @@ jobs:
         continue-on-error: true
         env:
           TTN_APP_API_KEY: ${{ secrets.TTN_APP_API_KEY }}
+      - run: python scripts/uw_it_status.py out/uw-it-status.json.new && mv out/uw-it-status.json.new out/uw-it-status.json
+        continue-on-error: true
       - name: Publish to calendar-data branch
         working-directory: out
         run: |

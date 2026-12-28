@@ -42,6 +42,12 @@ GitHub delays scheduled runs by hours, so raven also starts the workflow every 1
 
 To stop it: remove the `trigger_scrape.sh` line from the crontab on raven and delete the `scrape-trigger` branch.
 
+## UW IT service status
+
+`scripts/uw_it_status.py` runs in the same 15-minute workflow and writes `uw-it-status.json` to the `calendar-data` branch. It reads the status table on [it.uw.edu/help/servicestatus](https://it.uw.edu/help/servicestatus/) (the page has no feed or CORS headers, so the browser can't read it directly): every service with its status, and for services with a message box the last update, the message text, the ticket number and the next update time (Seattle times on the page are written out with their UTC offset).
+
+The panel under "raven right now" shows how many services aren't Normal, a card for each active incident, and a short list of the services the lab relies on most (Hyak, Husky OnNet VPN, Duo, NetID sign-in, the wired and wireless networks, campus power, UW Google, Office 365, Zoom and cloud computing; set in `UWIT_KEY`). Any service that isn't Normal turns the "UW IT" light red for an outage and amber for anything else, and it's listed in the attention summary. The light also turns amber if the summary is more than 2 hours old (`UWIT_STALE_H`). If UW IT changes the page layout and no services are found, the script fails, the panel keeps the last good file and goes stale.
+
 ## Lab notebooks
 
 `scripts/notebooks.py` runs in the same workflow as the calendar scrape and writes `notebooks.json` to the `calendar-data` branch. It reads the notebook list from the `var notebooks = [...]` array on [robertslab.info/notebooks.html](https://robertslab.info/notebooks.html), so adding someone there adds them to the dashboard. For each notebook it takes the newest item in its RSS/Atom feed, the newest post by that author on genefish.wordpress.com, or (with no feed) the last commit to its repo.

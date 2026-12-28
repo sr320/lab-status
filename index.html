@@ -209,6 +209,11 @@ footer{margin-top:20px;color:var(--muted);font-size:12px}
     </section>
   </div>
 
+  <section class="panel" id="p-uwit">
+    <h3>UW IT service status <a href="https://it.uw.edu/help/servicestatus/" target="_blank" rel="noopener">it.uw.edu/help/servicestatus</a> <span class="age" data-age></span></h3>
+    <div data-body><p class="muted">Loading…</p></div>
+  </section>
+
   <div class="cols four">
     <div>
       <h2>AREE <a href="https://sr320.github.io/AREE/" target="_blank" rel="noopener">sr320.github.io/AREE</a></h2>
@@ -516,7 +521,12 @@ var BROODSTOCK_URL = "https://raw.githubusercontent.com/sr320/lab-status/calenda
 // public stations near each grow-out site and hatchery; it allows cross-origin reads.
 var FIELD_URL = "https://oysterseed.farm/field-conditions/data/summary.json";
 var FIELD_OLD_H = 12;  // a water reading this much older than the build gets a †
-var FIELD_STALE_H = 8, BROODSTOCK_STALE_H = 2;  // field summary.json rebuilds every 4 to 7 h
+var FIELD_STALE_H = 8, BROODSTOCK_STALE_H = 2;
+// The UW IT service status page, scraped by scripts/uw_it_status.py in the 15-minute Action (the page has no CORS).
+var UWIT_URL = "https://raw.githubusercontent.com/sr320/lab-status/calendar-data/uw-it-status.json";
+var UWIT_STALE_H = 2;
+// Listed by name in the panel, matched by substring; every other service only shows up when it isn't Normal.
+var UWIT_KEY = [["Hyak", "Hyak (klone)"], ["Husky OnNet", "Husky OnNet VPN"], ["Duo", "Duo"], ["Shibboleth", "UW NetID sign-in"], ["UW Wired Network", "Wired network"], ["UW Wireless Network", "Wireless network"], ["Campus Power", "Campus power"], ["UW Google", "UW Google"], ["UW Office 365", "UW Office 365"], ["Zoom", "Zoom"], ["Cloud Computing", "Cloud (AWS, Azure, GCP)"]];  // field summary.json rebuilds every 4 to 7 h
 var CLAUDE_STATUS_URL = "https://status.claude.com/api/v2/summary.json";
 var CALENDAR_URL = "https://calendar.google.com/calendar/embed?src=mrc305%40gmail.com&ctz=America%2FLos_Angeles";
 var SENEYE_URL  = "https://raw.githubusercontent.com/RobertsLab/shore-line/seneye-data/seneye.json";
@@ -2171,8 +2181,47 @@ function renderBroodstock(r){
   else mark(sys, "ok", d.total + " commits this week, " + d.open_issues + " open issues");
 }
 
+function renderUwIt(r){
+  var id = "p-uwit", sys = "UW IT", src = "https://it.uw.edu/help/servicestatus/";
+  if (!r.ok){
+    fail(id, /HTTP 404/.test(r.e.message) ? "Not set up yet: the Action hasn't written uw-it-status.json." : "UW IT status summary not reachable (" + r.e.message + ").");
+    mark(sys, "unk", "no summary yet"); return;
+  }
+  var d = r.v, svcs = d.services || [], inc = d.incidents || [];
+  setAge(id, d.updated_at, UWIT_STALE_H);
+  var order = {ok:0, warn:1, bad:2};
+  var worst = svcs.reduce(function(m, s){ return order[s.level] > order[m] ? s.level : m; }, "ok");
+  var off = svcs.filter(function(s){ return s.level !== "ok"; });
+  var nodes = [el("p", {style:"margin:8px 0 0"}, [pill(worst, off.length ? off.length + " of " + svcs.length + " services not normal" : "All " + svcs.length + " services normal")])];
+  inc.forEach(function(i){
+    var meta = [];
+    if (i.updated) meta.push("updated " + ago(i.updated));
+    if (i.next_update) meta.push("next update " + new Date(i.next_update).toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit", timeZone:"America/Los_Angeles"}));
+    if (i.ticket) meta.push("ticket " + i.ticket);
+    nodes.push(el("div", {style:"margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px"}, [
+      el("div", {}, [el("span", {cls:"dot " + i.level}), el("a", {href: src + (i.anchor ? "#" + i.anchor : ""), target:"_blank", rel:"noopener", style:"font-weight:700", text: i.name}), " ", pill(i.level, i.status)]),
+      meta.length ? el("div", {cls:"muted", style:"font-size:12px;margin:2px 0 4px", text: meta.join(" · ")}) : null
+    ].concat((i.message || []).map(function(t){ return el("p", {style:"margin:4px 0 0;font-size:13px", text: t}); }))));
+  });
+  // services that are off but have no message box, so they still show
+  off.filter(function(s){ return !inc.some(function(i){ return i.name === s.name; }); }).forEach(function(s){
+    nodes.push(el("p", {style:"margin:6px 0 0;font-size:13px"}, [el("span", {cls:"dot " + s.level}), s.name + " ", pill(s.level, s.status)]));
+  });
+  var key = [];
+  UWIT_KEY.forEach(function(k){
+    var s = svcs.filter(function(x){ return x.name.indexOf(k[0]) >= 0; })[0];
+    if (s) key.push(el("li", {title: s.name + ": " + s.status, style:"border:0;white-space:nowrap"}, [el("span", {cls:"dot " + s.level}), k[1] + (s.level === "ok" ? "" : " (" + s.status.toLowerCase() + ")")]));
+  });
+  if (key.length) nodes.push(el("ul", {cls:"plain", style:"display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 12px;margin-top:10px"}, key));
+  body(id, nodes);
+  var h = hoursSince(d.updated_at);
+  off.forEach(function(s){ issue(sys, s.level, s.name + ": " + s.status.toLowerCase()); });
+  if (h != null && h > UWIT_STALE_H) issue(sys, "warn", "UW IT status summary is " + ago(d.updated_at).replace(" ago", "") + " old");
+  else if (!off.length) mark(sys, "ok", "all " + svcs.length + " services normal");
+}
+
 /* ---------- summary ---------- */
-var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Blue Moni","#p-bluemoni"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["Pink Duck","#p-pinkduck"],["Shell Fold","#p-shellfold"],["Hos Pip","#p-oshvppi"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
+var STRIP = [["In lab","#p-inlab"],["Gateway","#p-ttn"],["Sensor","#p-sensor"],["Seneye","#p-seneye"],["Tankcam","#p-cam"],["Water quality","#p-wq"],["Thorndyke","#p-acantha"],["raven","#p-ravenlive"],["gannet","https://robertslab.github.io/resources/Computing-Hardware/"],["klone","#p-kloneusers"],["UW IT","#p-uwit"],["Field sites","#p-fieldcond"],["Broodstock","#p-broodstock"],["AREE","#p-aree"],["AREC","#p-arec"],["White Whale","#p-whale"],["Red Whale","#p-redwhale"],["Virginica","#p-virginica"],["Blue Moni","#p-bluemoni"],["Atlas","#p-atlas"],["CpG O/E","#p-cpg"],["SAFS","#p-safs"],["Notebooks","#p-notebooks"],["Sentinel","#p-sentinel"],["Herring","#p-herring"],["Zostera","#p-zostera"],["Nama Cush","#p-namacush"],["Pec Pro","#p-pecpro"],["Pink Duck","#p-pinkduck"],["Shell Fold","#p-shellfold"],["Hos Pip","#p-oshvppi"],["IPNV","#p-ssalipn"],["Vaccine","#p-salvax"],["Claude","#claude"]];
 function paintSummary(){
   var strip = $("#strip");
   strip.replaceChildren.apply(strip, STRIP.map(function(s){
@@ -2298,7 +2347,8 @@ function load(){
     settle(getJSON(DUCK_URL)),
     settle(getJSON(SHELL_URL)),
     settle(getJSON(PPI_URL)),
-    settle(getJSON(WHALES[3].url))
+    settle(getJSON(WHALES[3].url)),
+    settle(getJSON(UWIT_URL))
   ].concat(minWait)).then(function(R){
     var ext = R[0], int = R[1];
     var jobs = [
@@ -2309,7 +2359,7 @@ function load(){
       function(){ renderClaudeStatus(R[9]); }, function(){ renderClaudeActivity(R[10]); }, function(){ renderWhale(WHALES[0], R[11]); },
       function(){ renderGitHub(R[12]); }, function(){ renderAtlas(R[13], R[14], R[12]); },
       function(){ renderTTN(R[15], R[16]); }, function(){ renderSensor(R[17]); }, function(){ renderKloneUsers(R[18]); },
-      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }, function(){ renderWhale(WHALES[3], R[38]); }
+      function(){ renderCpG(R[19]); }, function(){ renderSentinel(R[20]); }, function(){ renderAcantha(R[21]); }, function(){ renderSafs(R[22], R[12]); }, function(){ renderNotebooks(R[23]); }, function(){ renderCopy(COPY[0], R[24]); }, function(){ renderArec(R[25]); }, function(){ renderWgbs(WGBS[0], R[26]); }, function(){ renderWgbs(WGBS[1], R[27]); }, function(){ renderCopy(COPY[1], R[28]); }, function(){ renderWhale(WHALES[1], R[29]); }, function(){ renderWhale(WHALES[2], R[30]); }, function(){ renderNamaCush(R[31]); }, function(){ renderField(R[32]); }, function(){ renderBroodstock(R[33]); }, function(){ renderPecPro(R[34]); }, function(){ renderPinkDuck(R[35]); }, function(){ renderShellFold(R[36]); }, function(){ renderOshvPpi(R[37]); }, function(){ renderWhale(WHALES[3], R[38]); }, function(){ renderUwIt(R[39]); }
     ];
     jobs.forEach(function(j){ try { j(); } catch (e){ console.error(e); } });
     paintSummary();
