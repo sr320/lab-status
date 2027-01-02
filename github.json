@@ -1,0 +1,94 @@
+{
+ "updated_at": "2027-01-02T09:39:31+00:00",
+ "org": "RobertsLab",
+ "days": 7,
+ "total": 5,
+ "people": [
+  "Sam",
+  "Steven"
+ ],
+ "repos": [
+  {
+   "repo": "sams-notebook",
+   "url": "https://github.com/RobertsLab/sams-notebook",
+   "commits": 4,
+   "people": [
+    "Sam"
+   ],
+   "last_at": "2026-12-29T19:48:41Z"
+  },
+  {
+   "repo": "lab-website",
+   "url": "https://github.com/RobertsLab/lab-website",
+   "commits": 1,
+   "people": [
+    "Steven"
+   ],
+   "last_at": "2026-12-29T12:56:18Z"
+  }
+ ],
+ "recent": [
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-29T19:48:41Z",
+   "msg": "render 20261223 resorufin std curve nb on swoose",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/5ecf4839c0c9a2c76e67d86797d693dfeea856e9"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-29T19:35:52Z",
+   "msg": "add knitted MD to 20261223 resorufin std curve nb",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/8762acc67d3b1516a7a1e7c6750bb8c6120d02cc"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-29T19:19:29Z",
+   "msg": "add 20261223 plate image",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/ddb00f272ba6efc2e01b455e3ffcc5cfa5f29b9f"
+  },
+  {
+   "repo": "sams-notebook",
+   "who": "Sam",
+   "at": "2026-12-29T16:22:57Z",
+   "msg": "initial commit 20261223 resorufin std curve nb",
+   "url": "https://github.com/RobertsLab/sams-notebook/commit/f308915dfa4c4e7b77b151d33dec77feb765685e"
+  },
+  {
+   "repo": "lab-website",
+   "who": "Steven",
+   "at": "2026-12-29T12:56:18Z",
+   "msg": "added image placeholder",
+   "url": "https://github.com/RobertsLab/lab-website/commit/1091ea51b78507b8367cce011b2cbfb14daa7fed"
+  }
+ ],
+ "watch": {
+  "sr320/conditioning-atlas": [
+   {
+    "number": 14,
+    "title": "Weekly literature sweep 2026-W53 (2026-12-14 to 2026-12-28)",
+    "branch": "sweep/2026-W53",
+    "created_at": "2026-12-28T23:41:49Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/14"
+   },
+   {
+    "number": 1,
+    "title": "Split Wang_2023 and Zhao_2024 into a/b study_ids; fail merge on id/DOI conflicts",
+    "branch": "claude/sweet-matsumoto-398431",
+    "created_at": "2026-09-18T02:57:49Z",
+    "url": "https://github.com/sr320/conditioning-atlas/pull/1"
+   }
+  ],
+  "sr320/safs-connector": [
+   {
+    "number": 8,
+    "title": "ORCID cross-check: confirm, add, and report missing works",
+    "branch": "feat/orcid",
+    "created_at": "2026-11-20T05:05:11Z",
+    "url": "https://github.com/sr320/safs-connector/pull/8"
+   }
+  ]
+ }
+}

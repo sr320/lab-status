@@ -1,0 +1,171 @@
+{
+ "updated_at": "2027-01-02T09:39:35+00:00",
+ "org": "oyster-broodstock",
+ "days": 7,
+ "total": 6,
+ "people": [
+  "Sam"
+ ],
+ "open_issues": 8,
+ "open_prs": 0,
+ "repos": [
+  {
+   "repo": "research-development",
+   "url": "https://github.com/oyster-broodstock/research-development",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-29T19:20:27Z",
+   "commits": 6,
+   "people": [
+    "Sam"
+   ],
+   "open_issues": 3,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-29T19:20:21Z",
+    "msg": "knit 20261223 resorufin Rmd to MD",
+    "url": "https://github.com/oyster-broodstock/research-development/commit/36834444885a19a41d4d39ac5c5626c6f87f3cda"
+   }
+  },
+  {
+   "repo": "predictive-phenotyping",
+   "url": "https://github.com/oyster-broodstock/predictive-phenotyping",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-27T02:54:00Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 4,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-24T00:43:55Z",
+    "msg": "Experiment reports: a run on protected main opens a pull request instead of failing",
+    "url": "https://github.com/oyster-broodstock/predictive-phenotyping/commit/6186ea31d469059271af7f55b076a0cdc3fad039"
+   }
+  },
+  {
+   "repo": "breeding-priming",
+   "url": "https://github.com/oyster-broodstock/breeding-priming",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-12-29T00:13:03Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-14T19:52:47Z",
+    "msg": "deleted vims mock data",
+    "url": "https://github.com/oyster-broodstock/breeding-priming/commit/0886c3f18c7fb4cd20b6bea3f17e354cbca5f625"
+   }
+  },
+  {
+   "repo": "oyster-broodstock.github.io",
+   "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io",
+   "description": "Public facing project website",
+   "pages": "https://oyster-broodstock.github.io/",
+   "pushed_at": "2026-12-10T17:11:51Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-10T17:11:46Z",
+    "msg": "added image",
+    "url": "https://github.com/oyster-broodstock/oyster-broodstock.github.io/commit/48f51811a7c3be29de426cb3849e08cb7e865449"
+   }
+  },
+  {
+   "repo": "field-conditions",
+   "url": "https://github.com/oyster-broodstock/field-conditions",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/field-conditions/",
+   "pushed_at": "2027-01-01T15:22:50Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 1,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-12-06T00:09:56Z",
+    "msg": "Credit the Whiskey Creek dataset on the site, baselines and About pages",
+    "url": "https://github.com/oyster-broodstock/field-conditions/commit/5f39b287f64c6722a04103162536fafb2f92c5e7"
+   }
+  },
+  {
+   "repo": "workforce-extension",
+   "url": "https://github.com/oyster-broodstock/workforce-extension",
+   "description": "",
+   "pages": null,
+   "pushed_at": "2026-11-11T22:49:44Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-11T22:46:16Z",
+    "msg": "Add data/ directory with per-node raw/processed structure and mock data",
+    "url": "https://github.com/oyster-broodstock/workforce-extension/commit/19a5fa46cd89795b43048b84b3c5ca3223c7bd51"
+   }
+  },
+  {
+   "repo": "explorer",
+   "url": "https://github.com/oyster-broodstock/explorer",
+   "description": "",
+   "pages": "https://oyster-broodstock.github.io/explorer/",
+   "pushed_at": "2026-11-10T16:43:24Z",
+   "commits": 0,
+   "people": [],
+   "open_issues": 0,
+   "open_prs": 0,
+   "last": {
+    "at": "2026-11-10T16:43:23Z",
+    "msg": "Add files via upload",
+    "url": "https://github.com/oyster-broodstock/explorer/commit/756fb196a50201a928cd3dcffd0d2cd39edf280b"
+   }
+  }
+ ],
+ "recent": [
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-29T19:20:21Z",
+   "msg": "knit 20261223 resorufin Rmd to MD",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/36834444885a19a41d4d39ac5c5626c6f87f3cda"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-29T19:19:46Z",
+   "msg": "update 20261223 resorufin MD table",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/e17d330af985ad5e0db9e906b8fbefe7c58901c6"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-29T19:18:01Z",
+   "msg": "initial commit 20261223 resorufin Rmd",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/a8d558b0b8378f331c0ef3103e745c105cca601a"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-29T19:17:15Z",
+   "msg": "add/update READMEs for 20261223 resorufin",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/ca702bdc0abfb607b1449665db87992a8794dda1"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-29T19:16:32Z",
+   "msg": "update standards table in 20261223 resorufin README",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/3707d133ad21c1aa0b0cfc59fcc1dab682e5ca96"
+  },
+  {
+   "repo": "research-development",
+   "who": "Sam",
+   "at": "2026-12-29T17:52:28Z",
+   "msg": "initial commit 20261223 resorufin curve README",
+   "url": "https://github.com/oyster-broodstock/research-development/commit/d908a539ecae035e108d82771d977dfc31904692"
+  }
+ ]
+}

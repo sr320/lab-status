@@ -1,0 +1,178 @@
+{
+ "updated_at": "2027-01-02T09:39:44+00:00",
+ "source": "https://it.uw.edu/help/servicestatus/",
+ "services": [
+  {
+   "name": "Access Management (ASTRA and UW Groups)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "AI Platforms (Purple)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Authentication (Shibboleth)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Campus Power/Electrical",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Certificate Services",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Cloud Computing (AWS Azure GCP)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Email Infrastructure",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Email Listservs (Mailman)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Endpoint Detection (CrowdStrike Falcon)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Enterprise Data Warehouse (EDW)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Enterprise Document Management (Docfinity)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "eSignatures (Docusign)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Google Collaborative Applications (UW Google)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "High Performance Computing (Hyak)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Identity Registration (Identity.UW)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Learning Management System (Canvas)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Lecture Capture (Panopto)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Managed Servers",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Microsoft Collaborative Applications (UW Office 365)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "MyUW (my.uw.edu)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Section Seat Availability Notifications (Notify.UW)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Security Bulletin",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Software Licensing (UWare)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Student Information Systems",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Student Registration (Register.UW)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Two-Factor Authentication (Duo)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "UW Azure Platform",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "UW Connect Service Management (ServiceNow)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "UW Facilities Administrative Applications",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "UW Wired Network",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "UW Wireless Network",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Video Conferencing (Zoom)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Virtual Private Network (Husky OnNet)",
+   "status": "Normal",
+   "level": "ok"
+  },
+  {
+   "name": "Workday",
+   "status": "Normal",
+   "level": "ok"
+  }
+ ],
+ "incidents": [],
+ "not_normal": 0
+}
