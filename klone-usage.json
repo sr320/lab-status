@@ -1,0 +1,186 @@
+{
+ "generated": "2027-01-02T13:07:14Z",
+ "accounts": [
+  "srlab",
+  "coenv"
+ ],
+ "window_days": 7,
+ "users": [
+  {
+   "user": "sr320",
+   "lab": true,
+   "now": {
+    "running": 1,
+    "pending": 6,
+    "cpus": 1,
+    "mem_gb": 1.0,
+    "pending_cpus": 12,
+    "partitions": {
+     "compute-coenv/compute": 1
+    },
+    "groups": {
+     "coenv": 1
+    }
+   },
+   "window": {
+    "cpu_hours": 8473.4,
+    "ckpt_cpu_hours": 8149.6,
+    "groups": {
+     "coenv": 133.5,
+     "srlab": 190.2,
+     "ckpt": 8149.6
+    },
+    "jobs": 1568,
+    "completed": 1543,
+    "problems": {
+     "CANCELLED": 5,
+     "FAILED": 18,
+     "PREEMPTED": 2
+    }
+   }
+  },
+  {
+   "user": "other coenv",
+   "lab": false,
+   "now": {
+    "running": 0,
+    "pending": 2,
+    "cpus": 0,
+    "mem_gb": 0.0,
+    "pending_cpus": 250,
+    "partitions": {},
+    "groups": {},
+    "pending_reasons": {
+     "user env retrieval failed requeued held": 2
+    }
+   },
+   "window": {
+    "cpu_hours": 5626.7,
+    "ckpt_cpu_hours": 0.0,
+    "groups": {
+     "coenv": 5626.7
+    },
+    "jobs": 173,
+    "completed": 162,
+    "problems": {
+     "TIMEOUT": 9,
+     "FAILED": 2
+    }
+   }
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-27",
+   "own": 152.9,
+   "ckpt": 5187.2,
+   "groups": {
+    "coenv": 119.9,
+    "srlab": 33.0,
+    "ckpt": 5187.2
+   }
+  },
+  {
+   "date": "2026-12-28",
+   "own": 2.5,
+   "ckpt": 3.3,
+   "groups": {
+    "coenv": 2.5,
+    "ckpt": 3.3
+   }
+  },
+  {
+   "date": "2026-12-29",
+   "own": 0.0,
+   "ckpt": 0.0,
+   "groups": {}
+  },
+  {
+   "date": "2026-12-30",
+   "own": 10.4,
+   "ckpt": 1899.2,
+   "groups": {
+    "coenv": 10.4,
+    "ckpt": 1899.2
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "own": 0.7,
+   "ckpt": 289.1,
+   "groups": {
+    "coenv": 0.7,
+    "ckpt": 289.1
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "own": 137.5,
+   "ckpt": 770.7,
+   "groups": {
+    "srlab": 137.5,
+    "coenv": 0.0,
+    "ckpt": 770.7
+   }
+  },
+  {
+   "date": "2027-01-02",
+   "own": 19.8,
+   "ckpt": 0.1,
+   "groups": {
+    "srlab": 19.8,
+    "coenv": 0.0,
+    "ckpt": 0.1
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "id": "44838184",
+   "user": "sr320",
+   "partition": "compute",
+   "group": "coenv",
+   "name": "klone_usage.sh",
+   "state": "RUNNING",
+   "elapsed_s": 4,
+   "cpus": 1,
+   "nodes": "n3048",
+   "reason": null
+  }
+ ],
+ "jobs_total": 1,
+ "disks": [
+  {
+   "path": "/mmfs1/home/sr320",
+   "total_gb": 2827023.6,
+   "used_gb": 2521088.2,
+   "free_gb": 305935.4,
+   "files": 77385155,
+   "files_total": 171384832
+  },
+  {
+   "path": "/mmfs1/gscratch/srlab",
+   "total_gb": 10240.0,
+   "used_gb": 8586.7,
+   "free_gb": 1653.3,
+   "files": 1840262,
+   "files_total": 10000000
+  },
+  {
+   "path": "/mmfs1/gscratch/coenv",
+   "total_gb": 30720.0,
+   "used_gb": 27313.2,
+   "free_gb": 3406.8,
+   "files": 15854525,
+   "files_total": 30000000
+  },
+  {
+   "path": "/mmfs1/gscratch/scrubbed/sr320",
+   "total_gb": 153600.0,
+   "used_gb": 149877.0,
+   "free_gb": 3723.0,
+   "files": 165023733,
+   "files_total": 1000000000
+  }
+ ]
+}
